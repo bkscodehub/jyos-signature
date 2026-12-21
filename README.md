@@ -34,5 +34,5 @@ A React + Vite Single-Page Application for **Jyo's Signature**, handcrafted cold
 - `src/components/` — `Header.jsx` (top-left user display), `ProductModal.jsx`, `BagDrawer.jsx`
 - `src/App.jsx` — Full landing page, interactive catalog, skin guide, and state wiring
 - `public/images/` — Product and studio imagery (`aloe.svg` and `charcoal.svg` are placeholder illustrations)
-- `public/_redirects` — SPA fallback rule for deep links
+- `wrangler.jsonc` — Cloudflare Workers build, SPA asset handling (`./dist`), and preview config
 - `supabase/allowlist.sql` — Optional RLS-protected allowlist table for future backend APIs
