@@ -3,7 +3,7 @@
    Replace WHATSAPP_NUMBER below with your real number (country code + number).
    ========================================================================== */
 
-const WHATSAPP_NUMBER = '919876543210'; // Placeholder — update before launch
+const WHATSAPP_NUMBER = '919952965194'; // Placeholder — update before launch
 const FREE_SHIPPING_THRESHOLD = 999;
 
 const SOAPS = [
