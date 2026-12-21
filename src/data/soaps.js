@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Jyo's Signature — Product Catalog, Pricing & Reviews
+   Update WHATSAPP_NUMBER (country code + number, no + or spaces) as needed.
+   ========================================================================== */
+
+export const WHATSAPP_NUMBER = '919952965194';
+export const FREE_SHIPPING_THRESHOLD = 999;
+
+export const FILTER_OPTIONS = [
+  { id: 'all', label: 'All Soaps (6)' },
+  { id: 'dry-sensitive', label: 'Dry & Sensitive' },
+  { id: 'oily-blemish', label: 'Oily & Blemish' },
+  { id: 'glow', label: 'Brightening & Glow' },
+  { id: 'everyday', label: 'Everyday Gentle' },
+  { id: 'cooling', label: 'Cooling & Detox' },
+];
+
+export const SOAPS = [
+  {
+    id: 'turmeric',
+    name: 'Turmeric, Saffron & Honey',
+    shortTag: 'Brightening & Glow',
+    categories: ['glow', 'everyday'],
+    skinType: 'Normal, Dull & Uneven Skin',
+    price: 260,
+    weight: '100g hand-cut bar',
+    cureTime: '5 weeks air-cured',
+    aroma: 'Warm honey & subtle earthy spice',
+    image: '/images/turmeric.jpg',
+    summary:
+      'A golden brightening bar infused with wild kasturi turmeric, Kashmiri saffron threads, and raw forest honey.',
+    whyLove:
+      'Gently lifts dullness and leaves skin naturally radiant while raw honey locks in soft, bouncy moisture without any artificial dyes.',
+    ingredients: [
+      'Cold-Pressed Coconut Oil',
+      'Extra Virgin Olive Oil',
+      'Unrefined Shea Butter',
+      'Castor Oil',
+      'Kasturi Turmeric',
+      'Saffron Strands',
+      'Raw Honey',
+      'Sweet Orange Essential Oil',
+    ],
+  },
+  {
+    id: 'neem',
+    name: 'Neem, Tulsi & Tea Tree',
+    shortTag: 'Clarifying Herbal',
+    categories: ['oily-blemish', 'cooling'],
+    skinType: 'Oily & Blemish-Prone Skin',
+    price: 230,
+    weight: '100g hand-cut bar',
+    cureTime: '6 weeks air-cured',
+    aroma: 'Crisp garden neem & fresh tulsi',
+    image: '/images/neem.jpg',
+    summary:
+      'Traditional antibacterial neem and sacred tulsi leaf paired with pure tea tree essential oil for clean, calm skin.',
+    whyLove:
+      'Balances excess oil and calms angry bumps gently—without the harsh stripping feeling of chemical anti-acne cleansers.',
+    ingredients: [
+      'Cold-Pressed Coconut Oil',
+      'Olive Oil',
+      'Neem Oil',
+      'Fresh Neem Leaf Infusion',
+      'Tulsi Leaf Powder',
+      'French Green Clay',
+      'Pure Tea Tree Essential Oil',
+    ],
+  },
+  {
+    id: 'lavender',
+    name: 'Lavender & Colloidal Oatmeal',
+    shortTag: 'Ultra-Gentle Calm',
+    categories: ['dry-sensitive', 'everyday'],
+    skinType: 'Dry, Tight & Sensitive Skin',
+    price: 250,
+    weight: '100g hand-cut bar',
+    cureTime: '5 weeks air-cured',
+    aroma: 'Soft floral lavender & warm oats',
+    image: '/images/lavender.jpg',
+    summary:
+      'Silky finely ground oats suspended in creamy shea butter with calming lavender essential oil.',
+    whyLove:
+      'Creates a soothing milky lather that comforts dry, flaky, or easily irritated skin—ideal for relaxing evening showers.',
+    ingredients: [
+      'Unrefined Shea Butter',
+      'Sweet Almond Oil',
+      'Olive Oil',
+      'Cold-Pressed Coconut Oil',
+      'Colloidal Oatmeal',
+      'Natural Purple Clay',
+      'Pure Lavender Essential Oil',
+    ],
+  },
+  {
+    id: 'sandalwood',
+    name: 'Sandalwood, Rose & Clay',
+    shortTag: 'Velvet Glow',
+    categories: ['glow', 'dry-sensitive'],
+    skinType: 'Normal to Dry & Delicate Skin',
+    price: 270,
+    weight: '100g hand-cut bar',
+    cureTime: '6 weeks air-cured',
+    aroma: 'Woody sandalwood & fresh rose petals',
+    image: '/images/sandalwood.jpg',
+    summary:
+      'Heirloom sandalwood and sun-dried rose petals swirled with gentle pink kaolin clay for velvety smooth skin.',
+    whyLove:
+      'A timeless spa-like bar that softly polishes and calms redness while leaving a whisper of peaceful woody-floral aroma.',
+    ingredients: [
+      'Olive Oil',
+      'Cold-Pressed Coconut Oil',
+      'Shea & Cocoa Butter',
+      'Sandalwood Powder',
+      'Dried Rose Petal Infusion',
+      'Pink Kaolin Clay',
+      'Rose Geranium Essential Oil',
+    ],
+  },
+  {
+    id: 'aloe',
+    name: 'Aloe Vera & Cucumber',
+    shortTag: 'Daily Hydration',
+    categories: ['everyday', 'dry-sensitive', 'cooling'],
+    skinType: 'All Skin Types & Sensitive',
+    price: 220,
+    weight: '100g hand-cut bar',
+    cureTime: '4–5 weeks air-cured',
+    aroma: 'Fresh dew & cooling green cucumber',
+    image: '/images/aloe.svg',
+    summary:
+      'Fresh home-scooped aloe gel and cool cucumber juice blended into a light, hydrating everyday family bar.',
+    whyLove:
+      'Perfect for hot mornings and sun-kissed skin. Leaves zero residue—just clean, refreshed, comfortable hydration for the whole family.',
+    ingredients: [
+      'Fresh Aloe Vera Gel',
+      'Cucumber Juice',
+      'Olive Oil',
+      'Cold-Pressed Coconut Oil',
+      'Castor Oil',
+      'White Kaolin Clay',
+      'Gentle Spearmint Essential Oil',
+    ],
+  },
+  {
+    id: 'charcoal',
+    name: 'Activated Charcoal & Peppermint',
+    shortTag: 'Cooling Detox',
+    categories: ['cooling', 'oily-blemish'],
+    skinType: 'Oily, Combination & Congested Skin',
+    price: 240,
+    weight: '100g hand-cut bar',
+    cureTime: '6 weeks air-cured',
+    aroma: 'Brisk cooling peppermint leaf',
+    image: '/images/charcoal.svg',
+    summary:
+      'Fine coconut-shell activated charcoal marbled with creamy plant oils and a refreshing splash of peppermint.',
+    whyLove:
+      'Draws out everyday dust, sweat, and urban buildup from pores while giving a crisp, invigorating tingle after workouts or long commutes.',
+    ingredients: [
+      'Cold-Pressed Coconut Oil',
+      'Olive Oil',
+      'Castor Oil',
+      'Shea Butter',
+      'Activated Coconut Charcoal',
+      'Pure Peppermint Essential Oil',
+    ],
+  },
+];
+
+export const SKIN_CHOICES = [
+  { id: 'lavender', label: 'Dry or tight' },
+  { id: 'neem', label: 'Oily or breakout-prone' },
+  { id: 'turmeric', label: 'Dull or uneven tone' },
+  { id: 'aloe', label: 'Sensitive or irritated' },
+  { id: 'sandalwood', label: 'Normal, seeking calm glow' },
+  { id: 'charcoal', label: 'Sweaty or congested pores' },
+];
+
+export const SKIN_GUIDE_COPY = {
+  lavender:
+    'Best for comfort and moisture. Colloidal oats cushion dry, tight skin while pure lavender helps you unwind.',
+  neem: 'Best for clarifying balance. Traditional neem, tulsi, and tea tree keep oily and breakout-prone skin feeling clear.',
+  turmeric:
+    'Best for natural radiance. Wild turmeric, saffron, and raw honey gently awaken tired, uneven skin tones.',
+  aloe: 'Best for delicate daily care. Fresh aloe vera and cool cucumber calm sensitivity without any heavy scent.',
+  sandalwood:
+    'Best for serene indulgence. Sandalwood and pink clay gently polish and soothe for a soft, petal-smooth feel.',
+  charcoal:
+    'Best for deep freshness. Coconut charcoal lifts away sweat and city grime with a crisp peppermint finish.',
+};
+
+export const REVIEWS = [
+  {
+    id: 'ananya',
+    quote:
+      'My skin usually feels tight right after a bath, especially in winter. The Lavender & Oatmeal bar leaves it calm and moisturized without needing lotion immediately.',
+    author: 'Ananya R.',
+    meta: 'Bengaluru · Lavender & Colloidal Oatmeal',
+  },
+  {
+    id: 'meera',
+    quote:
+      'Ordering on WhatsApp was so effortless. I bought Turmeric & Saffron along with Neem & Tulsi for my brother—both smell genuinely herbal, not like perfume.',
+    author: 'Meera K.',
+    meta: 'Chennai · Turmeric & Neem Combo',
+  },
+  {
+    id: 'prakash',
+    quote:
+      "The Sandalwood & Rose bar lasts remarkably long on a wooden dish and creates the softest lather. It has become our entire family's everyday favorite.",
+    author: 'Prakash & Divya S.',
+    meta: 'Hyderabad · Sandalwood, Rose & Clay',
+  },
+];
+
+export function buildWhatsAppUrl(message) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
