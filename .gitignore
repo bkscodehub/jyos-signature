@@ -1,3 +1,12 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Environment variables (keep keys out of Git)
+.env
+.env.local
+.env.*.local
+
 # OS generated files
 Thumbs.db
 Desktop.ini
