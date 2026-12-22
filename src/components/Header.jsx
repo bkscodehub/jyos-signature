@@ -3,6 +3,7 @@ import { useState } from 'react';
 export function Header({
   bagCount,
   onOpenBag,
+  onOpenAdmin,
   user,
   displayName,
   authLoading,
@@ -30,6 +31,13 @@ export function Header({
                   </span>
                   Hi, {displayName}
                 </span>
+                <button
+                  type="button"
+                  className="top-auth-btn top-auth-btn-admin"
+                  onClick={onOpenAdmin}
+                >
+                  Manage Soaps
+                </button>
                 <button
                   type="button"
                   className="top-auth-btn"
@@ -74,36 +82,11 @@ export function Header({
         <div className="container header-inner">
           <a href="#top" className="brand" aria-label="Jyo's Signature Home">
             <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M18 32C18 32 7 24.5 7 14.5C7 9 12 4.5 18 4.5C24 4.5 29 9 29 14.5C29 24.5 18 32 18 32Z"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M18 31V9.5"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M18 22L12.5 17.5"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M18 17.5L23.5 13"
-                  stroke="currentColor"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <img src="/images/logo-mark.png" alt="" className="brand-logo-img" />
             </span>
             <span className="brand-text">
               <span className="brand-name">Jyo&apos;s Signature</span>
-              <span className="brand-sub">BOTANICAL SOAPS</span>
+              <span className="brand-sub">HANDMADE SOAP</span>
             </span>
           </a>
 

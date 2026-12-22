@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { buildWhatsAppUrl } from '../data/soaps';
+import { buildWhatsAppUrl, STOCK_STATUS_META } from '../data/soaps';
 
 export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
   useEffect(() => {
@@ -13,6 +13,8 @@ export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
 
   if (!soap) return null;
 
+  const statusMeta = STOCK_STATUS_META[soap.stockStatus] || STOCK_STATUS_META.in_stock;
+  const isSoldOut = soap.stockStatus === 'sold_out';
   const quickMsg = `Hello Jyo's Signature! I'd like to order ${soap.name} (₹${soap.price}). Please share availability!`;
 
   return (
@@ -37,7 +39,13 @@ export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
               <img src={soap.image} alt={`${soap.name} handmade soap bar`} />
             </div>
             <div className="modal-details">
-              <span className="match-kicker">{soap.shortTag}</span>
+              <div className="modal-badge-row">
+                <span className="match-kicker">{soap.shortTag}</span>
+                <span className={`stock-pill stock-${statusMeta.tone}`}>
+                  {statusMeta.label}
+                  {soap.batchReadyLabel ? ` · ${soap.batchReadyLabel}` : ''}
+                </span>
+              </div>
               <h3 id="modalTitle">{soap.name}</h3>
               <div className="modal-price">
                 ₹{soap.price} <span>&middot; {soap.weight}</span>
@@ -65,9 +73,12 @@ export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
                 <button
                   type="button"
                   className="btn btn-primary btn-full"
+                  disabled={isSoldOut}
                   onClick={() => onAddAndOpenBag(soap.id)}
                 >
-                  Add to Order Bag &middot; ₹{soap.price}
+                  {isSoldOut
+                    ? 'Currently Sold Out'
+                    : `Add to Order Bag · ₹${soap.price}`}
                 </button>
                 <a
                   className="btn btn-outline btn-full"
@@ -75,7 +86,9 @@ export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Quick Order Just This Bar
+                  {isSoldOut
+                    ? 'Ask About Next Batch on WhatsApp'
+                    : 'Quick Order Just This Bar'}
                 </a>
               </div>
             </div>

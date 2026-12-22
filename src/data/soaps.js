@@ -6,6 +6,13 @@
 export const WHATSAPP_NUMBER = '919952965194';
 export const FREE_SHIPPING_THRESHOLD = 999;
 
+export const STOCK_STATUS_META = {
+  in_stock: { label: 'In Stock', tone: 'ok' },
+  low_stock: { label: 'Low Stock', tone: 'warn' },
+  curing: { label: 'Curing', tone: 'curing' },
+  sold_out: { label: 'Sold Out', tone: 'out' },
+};
+
 export const FILTER_OPTIONS = [
   { id: 'all', label: 'All Soaps (6)' },
   { id: 'dry-sensitive', label: 'Dry & Sensitive' },
@@ -41,6 +48,8 @@ export const SOAPS = [
       'Raw Honey',
       'Sweet Orange Essential Oil',
     ],
+    stockStatus: 'in_stock',
+    batchReadyLabel: 'Ready now',
   },
   {
     id: 'neem',
@@ -66,6 +75,8 @@ export const SOAPS = [
       'French Green Clay',
       'Pure Tea Tree Essential Oil',
     ],
+    stockStatus: 'in_stock',
+    batchReadyLabel: 'Ready now',
   },
   {
     id: 'lavender',
@@ -91,6 +102,8 @@ export const SOAPS = [
       'Natural Purple Clay',
       'Pure Lavender Essential Oil',
     ],
+    stockStatus: 'in_stock',
+    batchReadyLabel: 'Ready now',
   },
   {
     id: 'sandalwood',
@@ -116,6 +129,8 @@ export const SOAPS = [
       'Pink Kaolin Clay',
       'Rose Geranium Essential Oil',
     ],
+    stockStatus: 'in_stock',
+    batchReadyLabel: 'Ready now',
   },
   {
     id: 'aloe',
@@ -141,6 +156,8 @@ export const SOAPS = [
       'White Kaolin Clay',
       'Gentle Spearmint Essential Oil',
     ],
+    stockStatus: 'in_stock',
+    batchReadyLabel: 'Ready now',
   },
   {
     id: 'charcoal',
@@ -165,6 +182,8 @@ export const SOAPS = [
       'Activated Coconut Charcoal',
       'Pure Peppermint Essential Oil',
     ],
+    stockStatus: 'in_stock',
+    batchReadyLabel: 'Ready now',
   },
 ];
 

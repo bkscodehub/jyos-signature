@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isEmailAllowed, isSupabaseConfigured, supabase } from '../lib/supabase';
+import { isSupabaseConfigured, jyosDb, supabase } from '../lib/supabase';
 
 export function useAuth(onNotify) {
   const [user, setUser] = useState(null);
+  const [allowedProfile, setAllowedProfile] = useState(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [authMessage, setAuthMessage] = useState('');
 
   useEffect(() => {
-    if (!supabase) {
+    if (!supabase || !jyosDb) {
       setLoading(false);
       return undefined;
     }
@@ -19,15 +20,39 @@ export function useAuth(onNotify) {
 
       if (!session?.user) {
         setUser(null);
+        setAllowedProfile(null);
         setLoading(false);
         return;
       }
 
-      if (!isEmailAllowed(session.user.email)) {
+      const email = session.user.email?.trim() || '';
+      const { data, error } = await jyosDb
+        .from('allowed_users')
+        .select('email, display_name, role')
+        .ilike('email', email)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (error) {
         await supabase.auth.signOut();
         if (!active) return;
-        const msg = 'Access is restricted to authorized family accounts.';
+        const msg =
+          'Could not verify family allowlist. Run supabase/001_jyos_schema.sql and expose schema "jyos" in Supabase Settings → Data API.';
         setUser(null);
+        setAllowedProfile(null);
+        setAuthMessage(msg);
+        onNotify?.(msg);
+        setLoading(false);
+        return;
+      }
+
+      if (!data) {
+        await supabase.auth.signOut();
+        if (!active) return;
+        const msg = `Access denied: ${email} is not on the authorized family list.`;
+        setUser(null);
+        setAllowedProfile(null);
         setAuthMessage(msg);
         onNotify?.(msg);
         setLoading(false);
@@ -36,6 +61,7 @@ export function useAuth(onNotify) {
 
       setAuthMessage('');
       setUser(session.user);
+      setAllowedProfile(data);
       setLoading(false);
     }
 
@@ -92,11 +118,13 @@ export function useAuth(onNotify) {
       return;
     }
     setUser(null);
+    setAllowedProfile(null);
     setAuthMessage('');
     onNotify?.('Signed out.');
   }, [onNotify]);
 
   const displayName =
+    allowedProfile?.display_name ||
     user?.user_metadata?.full_name ||
     user?.user_metadata?.name ||
     user?.email?.split('@')[0] ||
@@ -104,6 +132,7 @@ export function useAuth(onNotify) {
 
   return {
     user,
+    allowedProfile,
     displayName,
     loading,
     authMessage,
