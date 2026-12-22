@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   buildWhatsAppUrl,
   FREE_SHIPPING_THRESHOLD,
-  SOAPS,
 } from '../data/soaps';
 
 export function BagDrawer({
   isOpen,
   bag,
+  soaps,
   defaultName,
   onClose,
   onIncrement,
@@ -37,7 +37,7 @@ export function BagDrawer({
 
   const entries = Object.entries(bag)
     .map(([id, qty]) => {
-      const soap = SOAPS.find((s) => s.id === id);
+      const soap = soaps.find((s) => s.id === id);
       return soap && qty > 0 ? { soap, qty } : null;
     })
     .filter(Boolean);
