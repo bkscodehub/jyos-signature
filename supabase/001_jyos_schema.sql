@@ -12,10 +12,11 @@ create table if not exists jyos.allowed_users (
   created_at timestamptz not null default now()
 );
 
--- Seed authorized family emails (3rd email intentionally omitted for negative testing)
+-- Seed authorized family emails
 insert into jyos.allowed_users (email, display_name, role) values
   ('karthikeyan.boopathy@gmail.com', 'Karthikeyan', 'admin'),
-  ('karthikeyan.tandl@gmail.com', 'Karthikeyan', 'family')
+  ('karthikeyan.tandl@gmail.com', 'Karthikeyan', 'family'),
+  ('jothilakshmi.karthikeyan@gmail.com', 'Jothilakshmi', 'family')
 on conflict (email) do nothing;
 
 -- 2. Live soap catalog & curing inventory
