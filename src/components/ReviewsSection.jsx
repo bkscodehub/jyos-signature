@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const PAGE_SIZE = 3;
 
@@ -20,8 +20,10 @@ export function ReviewsSection({
   const [page, setPage] = useState(0);
 
   const [productId, setProductId] = useState(() => products[0]?.id || '');
-  const [rating, setRating] = useState(5);
-  const [hoverRating, setHoverRating] = useState(0);
+  const [rating, setRating] = useState(0);
+  const [celebrateKey, setCelebrateKey] = useState(0);
+  const [showThankYou, setShowThankYou] = useState(false);
+  const thankYouTimerRef = useRef(null);
   const [location, setLocation] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [comment, setComment] = useState('');
@@ -64,10 +66,32 @@ export function ReviewsSection({
     if (page !== safePage) setPage(safePage);
   }, [page, safePage]);
 
+  useEffect(() => () => clearTimeout(thankYouTimerRef.current), []);
+
+  const handleSelectStar = (value) => {
+    if (value === rating) return;
+    setRating(value);
+    clearTimeout(thankYouTimerRef.current);
+    if (value >= 4) {
+      setShowThankYou(true);
+      setCelebrateKey((k) => k + 1);
+      thankYouTimerRef.current = setTimeout(() => {
+        setShowThankYou(false);
+      }, 5600);
+    } else {
+      setShowThankYou(false);
+      setCelebrateKey(0);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!productId) {
       onNotify?.('Please choose the product you are reviewing.');
+      return;
+    }
+    if (rating < 1) {
+      onNotify?.('Please select a star rating.');
       return;
     }
     if (!location.trim()) {
@@ -101,8 +125,10 @@ export function ReviewsSection({
     setAuthorName('');
     setLocation('');
     setComment('');
-    setRating(5);
-    setHoverRating(0);
+    setRating(0);
+    clearTimeout(thankYouTimerRef.current);
+    setShowThankYou(false);
+    setCelebrateKey(0);
     setFormOpen(false);
     setPage(0);
   };
@@ -176,30 +202,58 @@ export function ReviewsSection({
 
               <div className="admin-field">
                 <span>Your Rating *</span>
-                <div
-                  className="star-picker"
-                  role="radiogroup"
-                  aria-label="Star rating"
-                  onMouseLeave={() => setHoverRating(0)}
-                >
-                  {[1, 2, 3, 4, 5].map((value) => {
-                    const active = (hoverRating || rating) >= value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={rating === value}
-                        aria-label={`${value} star${value > 1 ? 's' : ''}`}
-                        className={`star-picker-btn${active ? ' active' : ''}`}
-                        onMouseEnter={() => setHoverRating(value)}
-                        onClick={() => setRating(value)}
-                      >
-                        ★
-                      </button>
-                    );
-                  })}
-                  <span className="star-picker-label">{rating} / 5</span>
+                <div className="star-picker-wrap">
+                  <div
+                    className="star-picker"
+                    role="radiogroup"
+                    aria-label="Star rating"
+                  >
+                    {[1, 2, 3, 4, 5].map((value) => {
+                      const active = rating >= value;
+                      const shouldPop =
+                        showThankYou && rating >= 4 && value === rating && celebrateKey > 0;
+                      return (
+                        <button
+                          key={shouldPop ? `${value}-${celebrateKey}` : value}
+                          type="button"
+                          role="radio"
+                          aria-checked={rating === value}
+                          aria-label={`${value} star${value > 1 ? 's' : ''}`}
+                          className={`star-picker-btn${active ? ' active' : ''}${
+                            shouldPop ? ' pop' : ''
+                          }`}
+                          onMouseEnter={() => handleSelectStar(value)}
+                          onClick={() => handleSelectStar(value)}
+                        >
+                          ★
+                        </button>
+                      );
+                    })}
+                    <span className="star-picker-label">
+                      {rating > 0 ? `${rating} / 5` : 'Select a rating'}
+                    </span>
+                  </div>
+
+                  {showThankYou && rating >= 4 && celebrateKey > 0 && (
+                    <div
+                      key={celebrateKey}
+                      className="star-thankyou-wrap"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      <span className="star-burst" aria-hidden="true">
+                        <span className="star-burst-dot dot-1" />
+                        <span className="star-burst-dot dot-2" />
+                        <span className="star-burst-dot dot-3" />
+                        <span className="star-burst-dot dot-4" />
+                        <span className="star-burst-dot dot-5" />
+                        <span className="star-burst-dot dot-6" />
+                      </span>
+                      <span className="star-thankyou-pill">
+                        {rating === 5 ? '✨ Thank you so much!' : '✨ Thank you!'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

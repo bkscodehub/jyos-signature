@@ -2697,3 +2697,107 @@ code {
     justify-content: center;
   }
 }
+
+/* ---------- Star Rating Thank-You Celebration ---------- */
+.star-picker-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  min-height: 36px;
+}
+
+.star-picker-btn.pop {
+  animation: starBounce 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.star-thankyou-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.star-thankyou-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--forest);
+  background: linear-gradient(135deg, #fbf4e4, #e5eadf);
+  border: 1px solid #d9c9a2;
+  box-shadow: 0 4px 14px rgba(184, 135, 58, 0.18);
+  animation:
+    thankYouPop 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both,
+    thankYouFadeOut 5s ease-out 0.5s forwards;
+  white-space: nowrap;
+}
+
+.star-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.star-burst-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: sparkleBurst 0.65s ease-out forwards;
+}
+
+.dot-1 { --tx: -34px; --ty: -20px; background: var(--gold); }
+.dot-2 { --tx: 0px; --ty: -26px; background: var(--terracotta); }
+.dot-3 { --tx: 34px; --ty: -18px; background: var(--sage); }
+.dot-4 { --tx: -30px; --ty: 18px; background: var(--sage); }
+.dot-5 { --tx: 6px; --ty: 24px; background: var(--gold); }
+.dot-6 { --tx: 32px; --ty: 16px; background: var(--terracotta); }
+
+@keyframes starBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.38) rotate(-8deg); }
+  70% { transform: scale(0.95) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes thankYouPop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+  55% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes thankYouFadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.96);
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-picker-btn.pop,
+  .star-thankyou-pill,
+  .star-burst-dot {
+    animation: none;
+  }
+  .star-burst-dot {
+    display: none;
+  }
+}
