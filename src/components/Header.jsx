@@ -36,7 +36,7 @@ export function Header({
                   className="top-auth-btn top-auth-btn-admin"
                   onClick={onOpenAdmin}
                 >
-                  Manage Soaps
+                  Manage Products
                 </button>
                 <button
                   type="button"

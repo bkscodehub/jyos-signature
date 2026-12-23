@@ -6,6 +6,7 @@ import { ProductModal } from './components/ProductModal';
 import {
   buildWhatsAppUrl,
   FILTER_OPTIONS,
+  PRODUCT_TYPES,
   REVIEWS,
   SKIN_CHOICES,
   SKIN_GUIDE_COPY,
@@ -25,6 +26,7 @@ function loadInitialBag() {
 
 export default function App() {
   const [bag, setBag] = useState(loadInitialBag);
+  const [activeTypeFilter, setActiveTypeFilter] = useState('all');
   const [activeFilter, setActiveFilter] = useState('all');
   const [activeSkinMatch, setActiveSkinMatch] = useState('lavender');
   const [selectedSoapId, setSelectedSoapId] = useState(null);
@@ -40,7 +42,15 @@ export default function App() {
   }, []);
 
   const { user, displayName, loading: authLoading, signInWithGoogle, signOut } = useAuth(showToast);
-  const { soaps, catalogSource, reloadCatalog, updateSoap } = useCatalog();
+  const {
+    products,
+    activeProducts,
+    catalogSource,
+    reloadCatalog,
+    addProduct,
+    updateProduct,
+    setProductActive,
+  } = useCatalog(user?.id || 'anon');
 
   useEffect(() => {
     if (!user && adminOpen) setAdminOpen(false);
@@ -69,17 +79,54 @@ export default function App() {
 
   const bagCount = Object.values(bag).reduce((sum, qty) => sum + (qty > 0 ? qty : 0), 0);
 
-  const filteredSoaps =
-    activeFilter === 'all'
-      ? soaps
-      : soaps.filter((soap) => soap.categories.includes(activeFilter));
+  const availableTypeTabs = (() => {
+    const countsByType = {};
+    activeProducts.forEach((p) => {
+      const t = p.productType || 'soap';
+      countsByType[t] = (countsByType[t] || 0) + 1;
+    });
+    const types = Object.keys(countsByType);
+    if (types.length < 2) return [];
+    return [
+      { id: 'all', label: `All Products (${activeProducts.length})` },
+      ...types.map((t) => ({
+        id: t,
+        label: `${PRODUCT_TYPES[t]?.plural || t} (${countsByType[t]})`,
+      })),
+    ];
+  })();
 
-  const featuredSoap = soaps.find((s) => s.id === 'turmeric') || soaps[0];
-  const matchedSoap = soaps.find((s) => s.id === activeSkinMatch) || soaps[2] || soaps[0];
-  const selectedSoap = selectedSoapId ? soaps.find((s) => s.id === selectedSoapId) : null;
+  const effectiveTypeFilter =
+    activeTypeFilter !== 'all' &&
+    availableTypeTabs.some((tab) => tab.id === activeTypeFilter)
+      ? activeTypeFilter
+      : 'all';
+
+  const typeFilteredProducts =
+    effectiveTypeFilter === 'all'
+      ? activeProducts
+      : activeProducts.filter(
+          (item) => (item.productType || 'soap') === effectiveTypeFilter
+        );
+
+  const filteredProducts =
+    activeFilter === 'all'
+      ? typeFilteredProducts
+      : typeFilteredProducts.filter((item) => item.categories.includes(activeFilter));
+
+  const featuredSoap =
+    activeProducts.find((s) => s.id === 'turmeric') || activeProducts[0] || null;
+  const matchedSoap =
+    activeProducts.find((s) => s.id === activeSkinMatch) ||
+    activeProducts.find((s) => s.productType === 'soap') ||
+    activeProducts[0] ||
+    null;
+  const selectedSoap = selectedSoapId
+    ? activeProducts.find((s) => s.id === selectedSoapId) || null
+    : null;
 
   const addToBag = (soapId, openAfter = false) => {
-    const soap = soaps.find((s) => s.id === soapId);
+    const soap = activeProducts.find((s) => s.id === soapId);
     if (!soap || soap.stockStatus === 'sold_out') return;
     setBag((prev) => ({ ...prev, [soapId]: (prev[soapId] || 0) + 1 }));
     showToast(`Added ${soap.name} to your bag`);
@@ -248,7 +295,30 @@ export default function App() {
               </p>
             </div>
 
-            <div className="filter-bar" role="tablist" aria-label="Filter soaps by skin concern">
+            {availableTypeTabs.length > 0 && (
+              <div
+                className="filter-bar type-filter-bar"
+                role="tablist"
+                aria-label="Filter products by category"
+              >
+                {availableTypeTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={effectiveTypeFilter === tab.id}
+                    className={`filter-chip filter-chip-type${
+                      effectiveTypeFilter === tab.id ? ' active' : ''
+                    }`}
+                    onClick={() => setActiveTypeFilter(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="filter-bar" role="tablist" aria-label="Filter products by concern">
               {FILTER_OPTIONS.map((option) => (
                 <button
                   key={option.id}
@@ -258,17 +328,23 @@ export default function App() {
                   className={`filter-chip${activeFilter === option.id ? ' active' : ''}`}
                   onClick={() => setActiveFilter(option.id)}
                 >
-                  {option.label}
+                  {option.id === 'all'
+                    ? `All Products (${typeFilteredProducts.length})`
+                    : option.label}
                 </button>
               ))}
             </div>
 
             <div className="product-grid">
-              {filteredSoaps.map((soap) => {
+              {filteredProducts.map((soap) => {
                 const statusMeta =
                   STOCK_STATUS_META[soap.stockStatus] || STOCK_STATUS_META.in_stock;
                 const isSoldOut = soap.stockStatus === 'sold_out';
                 const showStockBadge = soap.stockStatus && soap.stockStatus !== 'in_stock';
+                const typeLabel =
+                  soap.productType && soap.productType !== 'soap'
+                    ? PRODUCT_TYPES[soap.productType]?.label || soap.productType
+                    : null;
                 return (
                   <article className="product-card" key={soap.id}>
                     <button
@@ -279,7 +355,7 @@ export default function App() {
                     >
                       <img
                         src={soap.image}
-                        alt={`${soap.name} handmade cold-process soap bar`}
+                        alt={soap.name}
                         loading="lazy"
                       />
                       <span className="product-tag">{soap.shortTag}</span>
@@ -294,7 +370,9 @@ export default function App() {
                     </button>
                     <div className="product-body">
                       <div className="product-meta">
-                        <span>{soap.skinType}</span>
+                        <span>
+                          {typeLabel ? `${typeLabel} · ${soap.skinType}` : soap.skinType}
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -359,33 +437,35 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="skin-guide-result">
-                <img src={matchedSoap.image} alt={matchedSoap.name} />
-                <div>
-                  <span className="match-kicker">Recommended Match</span>
-                  <h3>{matchedSoap.name}</h3>
-                  <p>{SKIN_GUIDE_COPY[matchedSoap.id]}</p>
-                  <div className="match-actions">
-                    <button
-                      type="button"
-                      className="btn-add"
-                      disabled={matchedSoap.stockStatus === 'sold_out'}
-                      onClick={() => addToBag(matchedSoap.id)}
-                    >
-                      {matchedSoap.stockStatus === 'sold_out'
-                        ? 'Sold Out'
-                        : `Add to Bag · ₹${matchedSoap.price}`}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-link-subtle"
-                      onClick={() => setSelectedSoapId(matchedSoap.id)}
-                    >
-                      Read Ingredients
-                    </button>
+              {matchedSoap && (
+                <div className="skin-guide-result">
+                  <img src={matchedSoap.image} alt={matchedSoap.name} />
+                  <div>
+                    <span className="match-kicker">Recommended Match</span>
+                    <h3>{matchedSoap.name}</h3>
+                    <p>{SKIN_GUIDE_COPY[matchedSoap.id] || matchedSoap.summary}</p>
+                    <div className="match-actions">
+                      <button
+                        type="button"
+                        className="btn-add"
+                        disabled={matchedSoap.stockStatus === 'sold_out'}
+                        onClick={() => addToBag(matchedSoap.id)}
+                      >
+                        {matchedSoap.stockStatus === 'sold_out'
+                          ? 'Sold Out'
+                          : `Add to Bag · ₹${matchedSoap.price}`}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-link-subtle"
+                        onClick={() => setSelectedSoapId(matchedSoap.id)}
+                      >
+                        Read Ingredients
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </section>
@@ -586,7 +666,7 @@ export default function App() {
                   Review Order Bag
                 </button>
                 <a href="#collection" className="btn btn-outline btn-lg">
-                  Browse All 6 Bars
+                  Browse All {activeProducts.length} Products
                 </a>
               </div>
             </div>
@@ -671,7 +751,7 @@ export default function App() {
       <BagDrawer
         isOpen={bagOpen}
         bag={bag}
-        soaps={soaps}
+        soaps={activeProducts}
         defaultName={displayName}
         onClose={() => setBagOpen(false)}
         onIncrement={incrementItem}
@@ -683,11 +763,13 @@ export default function App() {
 
       <AdminPanel
         isOpen={adminOpen}
-        soaps={soaps}
+        products={products}
         catalogSource={catalogSource}
         userEmail={user?.email || ''}
         onClose={() => setAdminOpen(false)}
-        onSaveSoap={updateSoap}
+        onAddProduct={addProduct}
+        onUpdateProduct={updateProduct}
+        onSetProductActive={setProductActive}
         onReloadCatalog={reloadCatalog}
         onNotify={showToast}
       />
