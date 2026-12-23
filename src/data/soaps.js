@@ -13,10 +13,20 @@ export const STOCK_STATUS_META = {
   sold_out: { label: 'Sold Out', tone: 'out' },
 };
 
+export const PRODUCT_TYPE_ORDER = [
+  'soap',
+  'lip_balm',
+  'hair_oil',
+  'body_care',
+  'other',
+];
+
 export const PRODUCT_TYPES = {
   soap: {
     label: 'Cold-Process Soap',
     plural: 'Soaps',
+    sectionTitle: 'Cold-Process Soaps',
+    sectionDesc: 'Small-batch botanical bars air-cured 4–6 weeks for a creamy, gentle lather.',
     defaultWeight: '100g hand-cut bar',
     defaultCureTime: '5 weeks air-cured',
     defaultImage: '/images/hero.jpg',
@@ -24,6 +34,8 @@ export const PRODUCT_TYPES = {
   lip_balm: {
     label: 'Lip Balm',
     plural: 'Lip Balms',
+    sectionTitle: 'Lip Balms',
+    sectionDesc: 'Nourishing plant-butter blends for soft, naturally hydrated lips.',
     defaultWeight: '10g tin',
     defaultCureTime: 'Freshly poured',
     defaultImage: '/images/hero.jpg',
@@ -31,6 +43,8 @@ export const PRODUCT_TYPES = {
   hair_oil: {
     label: 'Hair Oil',
     plural: 'Hair Oils',
+    sectionTitle: 'Hair Oils',
+    sectionDesc: 'Slow-infused herbal oils crafted to nourish roots and scalp naturally.',
     defaultWeight: '100ml glass bottle',
     defaultCureTime: 'Slow herbal infusion',
     defaultImage: '/images/hero.jpg',
@@ -38,6 +52,8 @@ export const PRODUCT_TYPES = {
   body_care: {
     label: 'Body Care',
     plural: 'Body Care',
+    sectionTitle: 'Body Care',
+    sectionDesc: 'Gentle small-batch body care made from whole botanicals and plant oils.',
     defaultWeight: '100g jar',
     defaultCureTime: 'Small-batch fresh',
     defaultImage: '/images/hero.jpg',
@@ -45,6 +61,8 @@ export const PRODUCT_TYPES = {
   other: {
     label: 'Botanical Care',
     plural: 'Other Products',
+    sectionTitle: 'Botanical Care',
+    sectionDesc: 'More handcrafted herbal essentials from our home studio.',
     defaultWeight: '100g',
     defaultCureTime: 'Small-batch fresh',
     defaultImage: '/images/hero.jpg',
@@ -267,25 +285,31 @@ export const SKIN_GUIDE_COPY = {
 
 export const REVIEWS = [
   {
-    id: 'ananya',
-    quote:
+    id: '11111111-1111-4111-8111-111111111101',
+    productId: 'lavender',
+    authorName: 'Ananya R.',
+    location: 'Bengaluru',
+    rating: 5,
+    comment:
       'My skin usually feels tight right after a bath, especially in winter. The Lavender & Oatmeal bar leaves it calm and moisturized without needing lotion immediately.',
-    author: 'Ananya R.',
-    meta: 'Bengaluru · Lavender & Colloidal Oatmeal',
   },
   {
-    id: 'meera',
-    quote:
+    id: '11111111-1111-4111-8111-111111111102',
+    productId: 'turmeric',
+    authorName: 'Meera K.',
+    location: 'Chennai',
+    rating: 5,
+    comment:
       'Ordering on WhatsApp was so effortless. I bought Turmeric & Saffron along with Neem & Tulsi for my brother—both smell genuinely herbal, not like perfume.',
-    author: 'Meera K.',
-    meta: 'Chennai · Turmeric & Neem Combo',
   },
   {
-    id: 'prakash',
-    quote:
+    id: '11111111-1111-4111-8111-111111111103',
+    productId: 'sandalwood',
+    authorName: 'Prakash & Divya S.',
+    location: 'Hyderabad',
+    rating: 5,
+    comment:
       "The Sandalwood & Rose bar lasts remarkably long on a wooden dish and creates the softest lather. It has become our entire family's everyday favorite.",
-    author: 'Prakash & Divya S.',
-    meta: 'Hyderabad · Sandalwood, Rose & Clay',
   },
 ];
 

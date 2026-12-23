@@ -54,6 +54,7 @@ export function AdminPanel({
   isOpen,
   products,
   catalogSource,
+  catalogTable = 'products',
   userEmail,
   onClose,
   onAddProduct,
@@ -304,7 +305,7 @@ export function AdminPanel({
         <div className="admin-status-bar">
           {isLive ? (
             <span className="admin-source-ok">
-              Connected to live Supabase catalog (<code>jyos.soaps</code>)
+              Connected to live Supabase catalog (<code>jyos.{catalogTable}</code>)
             </span>
           ) : (
             <span className="admin-source-warn">

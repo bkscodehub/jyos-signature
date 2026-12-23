@@ -3,17 +3,19 @@ import { AdminPanel } from './components/AdminPanel';
 import { BagDrawer } from './components/BagDrawer';
 import { Header } from './components/Header';
 import { ProductModal } from './components/ProductModal';
+import { ReviewsSection } from './components/ReviewsSection';
 import {
   buildWhatsAppUrl,
   FILTER_OPTIONS,
+  PRODUCT_TYPE_ORDER,
   PRODUCT_TYPES,
-  REVIEWS,
   SKIN_CHOICES,
   SKIN_GUIDE_COPY,
   STOCK_STATUS_META,
 } from './data/soaps';
 import { useAuth } from './hooks/useAuth';
 import { useCatalog } from './hooks/useCatalog';
+import { useReviews } from './hooks/useReviews';
 
 function loadInitialBag() {
   try {
@@ -30,6 +32,9 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [activeSkinMatch, setActiveSkinMatch] = useState('lavender');
   const [selectedSoapId, setSelectedSoapId] = useState(null);
+  const [modalTab, setModalTab] = useState('details');
+  const [reviewPreselectId, setReviewPreselectId] = useState('');
+  const [reviewFormSignal, setReviewFormSignal] = useState(0);
   const [bagOpen, setBagOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -46,11 +51,18 @@ export default function App() {
     products,
     activeProducts,
     catalogSource,
+    catalogTable,
     reloadCatalog,
     addProduct,
     updateProduct,
     setProductActive,
   } = useCatalog(user?.id || 'anon');
+  const {
+    reviews,
+    ratingByProduct,
+    reviewsSource,
+    submitReview,
+  } = useReviews();
 
   useEffect(() => {
     if (!user && adminOpen) setAdminOpen(false);
@@ -113,6 +125,46 @@ export default function App() {
     activeFilter === 'all'
       ? typeFilteredProducts
       : typeFilteredProducts.filter((item) => item.categories.includes(activeFilter));
+
+  const groupedProductSections = (() => {
+    const groups = {};
+    filteredProducts.forEach((item) => {
+      const type = item.productType || 'soap';
+      if (!groups[type]) groups[type] = [];
+      groups[type].push(item);
+    });
+    const orderedKeys = [
+      ...PRODUCT_TYPE_ORDER.filter((key) => groups[key]?.length > 0),
+      ...Object.keys(groups).filter((key) => !PRODUCT_TYPE_ORDER.includes(key)),
+    ];
+    return orderedKeys.map((typeKey) => {
+      const meta = PRODUCT_TYPES[typeKey] || {
+        sectionTitle: typeKey,
+        sectionDesc: '',
+        label: typeKey,
+      };
+      return {
+        typeKey,
+        title: meta.sectionTitle || meta.plural || meta.label,
+        desc: meta.sectionDesc || '',
+        items: groups[typeKey],
+      };
+    });
+  })();
+
+  const openProductModal = (productId, tab = 'details') => {
+    setModalTab(tab);
+    setSelectedSoapId(productId);
+  };
+
+  const handleWriteReviewFromModal = (productId) => {
+    setSelectedSoapId(null);
+    setReviewPreselectId(productId);
+    setReviewFormSignal((n) => n + 1);
+    setTimeout(() => {
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  };
 
   const featuredSoap =
     activeProducts.find((s) => s.id === 'turmeric') || activeProducts[0] || null;
@@ -288,7 +340,7 @@ export default function App() {
             <div className="section-head">
               <div>
                 <p className="eyebrow">Small-Batch Apothecary</p>
-                <h2>The Signature Collection</h2>
+                <h2>Our Signature Collection</h2>
               </div>
               <p className="section-sub">
                 Add your favorite bars to your Order Bag, then send your pre-filled list directly on WhatsApp or Instagram DM.
@@ -335,81 +387,123 @@ export default function App() {
               ))}
             </div>
 
-            <div className="product-grid">
-              {filteredProducts.map((soap) => {
-                const statusMeta =
-                  STOCK_STATUS_META[soap.stockStatus] || STOCK_STATUS_META.in_stock;
-                const isSoldOut = soap.stockStatus === 'sold_out';
-                const showStockBadge = soap.stockStatus && soap.stockStatus !== 'in_stock';
-                const typeLabel =
-                  soap.productType && soap.productType !== 'soap'
-                    ? PRODUCT_TYPES[soap.productType]?.label || soap.productType
-                    : null;
-                return (
-                  <article className="product-card" key={soap.id}>
-                    <button
-                      type="button"
-                      className="product-img-wrap"
-                      onClick={() => setSelectedSoapId(soap.id)}
-                      aria-label={`View details for ${soap.name}`}
-                    >
-                      <img
-                        src={soap.image}
-                        alt={soap.name}
-                        loading="lazy"
-                      />
-                      <span className="product-tag">{soap.shortTag}</span>
-                      {showStockBadge && (
-                        <span className={`product-stock-badge stock-${statusMeta.tone}`}>
-                          {statusMeta.label}
-                          {soap.stockStatus === 'curing' && soap.batchReadyLabel
-                            ? ` · ${soap.batchReadyLabel}`
-                            : ''}
-                        </span>
-                      )}
-                    </button>
-                    <div className="product-body">
-                      <div className="product-meta">
-                        <span>
-                          {typeLabel ? `${typeLabel} · ${soap.skinType}` : soap.skinType}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="product-title"
-                        onClick={() => setSelectedSoapId(soap.id)}
-                      >
-                        {soap.name}
-                      </button>
-                      <p className="product-desc">{soap.summary}</p>
-                      <div className="product-footer">
-                        <div className="price-block">
-                          <strong>₹{soap.price}</strong>
-                          <span>{soap.weight}</span>
-                        </div>
-                        <div className="card-actions">
-                          <button
-                            type="button"
-                            className="btn-link-subtle"
-                            onClick={() => setSelectedSoapId(soap.id)}
-                          >
-                            Details
-                          </button>
-                          <button
-                            type="button"
-                            className="btn-add"
-                            disabled={isSoldOut}
-                            onClick={() => addToBag(soap.id)}
-                          >
-                            {isSoldOut ? 'Sold Out' : '+ Add'}
-                          </button>
-                        </div>
-                      </div>
+            {groupedProductSections.length === 0 ? (
+              <div className="collection-empty">
+                No products match this filter right now. Try another concern or view all products.
+              </div>
+            ) : (
+              groupedProductSections.map((group) => (
+                <div className="collection-group" key={group.typeKey}>
+                  <div className="collection-group-head">
+                    <div>
+                      <h3>{group.title}</h3>
+                      {group.desc && <p>{group.desc}</p>}
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                    <span className="collection-group-count">
+                      {group.items.length} item{group.items.length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+
+                  <div className="product-grid">
+                    {group.items.map((soap) => {
+                      const statusMeta =
+                        STOCK_STATUS_META[soap.stockStatus] || STOCK_STATUS_META.in_stock;
+                      const isSoldOut = soap.stockStatus === 'sold_out';
+                      const showStockBadge =
+                        soap.stockStatus && soap.stockStatus !== 'in_stock';
+                      const ratingInfo = ratingByProduct[soap.id];
+                      return (
+                        <article className="product-card" key={soap.id}>
+                          <button
+                            type="button"
+                            className="product-img-wrap"
+                            onClick={() => openProductModal(soap.id, 'details')}
+                            aria-label={`View details for ${soap.name}`}
+                          >
+                            <img src={soap.image} alt={soap.name} loading="lazy" />
+                            <span className="product-tag">{soap.shortTag}</span>
+                            {showStockBadge && (
+                              <span
+                                className={`product-stock-badge stock-${statusMeta.tone}`}
+                              >
+                                {statusMeta.label}
+                                {soap.stockStatus === 'curing' && soap.batchReadyLabel
+                                  ? ` · ${soap.batchReadyLabel}`
+                                  : ''}
+                              </span>
+                            )}
+                          </button>
+                          <div className="product-body">
+                            <div className="product-meta">
+                              <span>{soap.skinType}</span>
+                              <button
+                                type="button"
+                                className={`product-rating-btn${
+                                  ratingInfo ? ' has-rating' : ''
+                                }`}
+                                onClick={() => openProductModal(soap.id, 'reviews')}
+                                aria-label={
+                                  ratingInfo
+                                    ? `Read ${ratingInfo.count} reviews for ${soap.name}`
+                                    : `Review ${soap.name}`
+                                }
+                              >
+                                {ratingInfo ? (
+                                  <>
+                                    <span className="rating-star" aria-hidden="true">
+                                      ★
+                                    </span>{' '}
+                                    {ratingInfo.average.toFixed(1)}{' '}
+                                    <span className="rating-count">
+                                      ({ratingInfo.count})
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span aria-hidden="true">☆</span> Review
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            <button
+                              type="button"
+                              className="product-title"
+                              onClick={() => openProductModal(soap.id, 'details')}
+                            >
+                              {soap.name}
+                            </button>
+                            <p className="product-desc">{soap.summary}</p>
+                            <div className="product-footer">
+                              <div className="price-block">
+                                <strong>₹{soap.price}</strong>
+                                <span>{soap.weight}</span>
+                              </div>
+                              <div className="card-actions">
+                                <button
+                                  type="button"
+                                  className="btn-link-subtle"
+                                  onClick={() => openProductModal(soap.id, 'details')}
+                                >
+                                  Details
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-add"
+                                  disabled={isSoldOut}
+                                  onClick={() => addToBag(soap.id)}
+                                >
+                                  {isSoldOut ? 'Sold Out' : '+ Add'}
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </section>
 
@@ -617,34 +711,15 @@ export default function App() {
         </section>
 
         {/* Customer Reviews */}
-        <section className="section" id="reviews">
-          <div className="container">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">Real Skin Stories</p>
-                <h2>Loved by sensitive &amp; natural-care families</h2>
-              </div>
-              <p className="section-sub">
-                Sample customer testimonials shown for layout preview &mdash; easily swap in your real buyer notes anytime.
-              </p>
-            </div>
-
-            <div className="reviews-grid">
-              {REVIEWS.map((review) => (
-                <article className="review-card" key={review.id}>
-                  <div className="stars" aria-label="5 out of 5 stars">
-                    &#9733;&#9733;&#9733;&#9733;&#9733;
-                  </div>
-                  <p className="review-quote">&ldquo;{review.quote}&rdquo;</p>
-                  <div className="review-author">
-                    <strong>{review.author}</strong>
-                    <span>{review.meta}</span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <ReviewsSection
+          reviews={reviews}
+          products={activeProducts}
+          reviewsSource={reviewsSource}
+          preselectedProductId={reviewPreselectId}
+          formOpenSignal={reviewFormSignal}
+          onSubmitReview={submitReview}
+          onNotify={showToast}
+        />
 
         {/* WhatsApp Order Callout */}
         <section className="section cta-banner-section">
@@ -733,19 +808,20 @@ export default function App() {
 
         <div className="container footer-bottom">
           <span>&copy; 2026 Jyo&apos;s Signature. Handmade with love &amp; botanicals.</span>
-          <span>
-            React + Vite SPA &middot; Edit prices in <code>src/data/soaps.js</code>
-          </span>
         </div>
       </footer>
 
       <ProductModal
         soap={selectedSoap}
+        reviews={selectedSoap ? ratingByProduct[selectedSoap.id]?.reviews || [] : []}
+        ratingSummary={selectedSoap ? ratingByProduct[selectedSoap.id] : null}
+        initialTab={modalTab}
         onClose={() => setSelectedSoapId(null)}
         onAddAndOpenBag={(id) => {
           setSelectedSoapId(null);
           addToBag(id, true);
         }}
+        onWriteReview={handleWriteReviewFromModal}
       />
 
       <BagDrawer
@@ -765,6 +841,7 @@ export default function App() {
         isOpen={adminOpen}
         products={products}
         catalogSource={catalogSource}
+        catalogTable={catalogTable}
         userEmail={user?.email || ''}
         onClose={() => setAdminOpen(false)}
         onAddProduct={addProduct}

@@ -1,6 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCT_TYPES, SOAPS } from '../data/soaps';
 import { jyosDb } from '../lib/supabase';
+
+function isMissingTableError(error) {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const msg = String(error.message || '').toLowerCase();
+  return (
+    code === '42P01' ||
+    code === 'PGRST205' ||
+    msg.includes('does not exist') ||
+    msg.includes('could not find the table')
+  );
+}
 
 function mapProductRow(row) {
   return {
@@ -74,6 +86,8 @@ function buildWritePayload(input, updatedBy) {
 }
 
 export function useCatalog(authKey = 'anon') {
+  const tableRef = useRef('products');
+  const [catalogTable, setCatalogTable] = useState('products');
   const [products, setProducts] = useState(SOAPS);
   const [catalogSource, setCatalogSource] = useState('fallback');
   const [loading, setLoading] = useState(Boolean(jyosDb));
@@ -87,10 +101,21 @@ export function useCatalog(authKey = 'anon') {
     }
 
     setLoading(true);
-    const { data, error } = await jyosDb
-      .from('soaps')
+    let activeTable = tableRef.current;
+    let { data, error } = await jyosDb
+      .from(activeTable)
       .select('*')
       .order('sort_order', { ascending: true });
+
+    if (error && activeTable === 'products' && isMissingTableError(error)) {
+      activeTable = 'soaps';
+      const fallbackRes = await jyosDb
+        .from('soaps')
+        .select('*')
+        .order('sort_order', { ascending: true });
+      data = fallbackRes.data;
+      error = fallbackRes.error;
+    }
 
     if (error || !Array.isArray(data) || data.length === 0) {
       setProducts(SOAPS);
@@ -99,6 +124,8 @@ export function useCatalog(authKey = 'anon') {
       return;
     }
 
+    tableRef.current = activeTable;
+    setCatalogTable(activeTable);
     setProducts(data.map(mapProductRow));
     setCatalogSource('supabase');
     setLoading(false);
@@ -134,7 +161,7 @@ export function useCatalog(authKey = 'anon') {
       };
 
       const { data, error } = await jyosDb
-        .from('soaps')
+        .from(tableRef.current)
         .insert(payload)
         .select('*')
         .single();
@@ -163,7 +190,7 @@ export function useCatalog(authKey = 'anon') {
     const payload = buildWritePayload(input, updatedBy);
 
     const { data, error } = await jyosDb
-      .from('soaps')
+      .from(tableRef.current)
       .update(payload)
       .eq('id', id)
       .select('*')
@@ -196,7 +223,7 @@ export function useCatalog(authKey = 'anon') {
     };
 
     const { data, error } = await jyosDb
-      .from('soaps')
+      .from(tableRef.current)
       .update(payload)
       .eq('id', id)
       .select('*')
@@ -222,6 +249,7 @@ export function useCatalog(authKey = 'anon') {
     activeProducts,
     soaps: activeProducts,
     catalogSource,
+    catalogTable,
     loading,
     reloadCatalog,
     addProduct,
