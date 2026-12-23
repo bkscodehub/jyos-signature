@@ -19,9 +19,10 @@ insert into jyos.allowed_users (email, display_name, role) values
   ('jothilakshmi.karthikeyan@gmail.com', 'Jothilakshmi', 'family')
 on conflict (email) do nothing;
 
--- 2. Live soap catalog & curing inventory
+-- 2. Live product catalog & curing inventory
 create table if not exists jyos.soaps (
   id text primary key,
+  product_type text not null default 'soap',
   name text not null,
   short_tag text not null,
   categories text[] not null default '{}',
@@ -37,6 +38,8 @@ create table if not exists jyos.soaps (
   stock_status text not null default 'in_stock'
     check (stock_status in ('in_stock', 'low_stock', 'curing', 'sold_out')),
   batch_ready_label text not null default 'Ready now',
+  is_active boolean not null default true,
+  deleted_at timestamptz,
   sort_order integer not null default 0,
   updated_at timestamptz not null default now(),
   updated_by text
@@ -188,7 +191,7 @@ create policy "Public can view soaps"
   on jyos.soaps
   for select
   to anon, authenticated
-  using (true);
+  using (is_active = true or jyos.is_allowed_user());
 
 drop policy if exists "Allowed users can insert soaps" on jyos.soaps;
 create policy "Allowed users can insert soaps"
@@ -217,4 +220,4 @@ grant usage on schema jyos to anon, authenticated;
 grant select on jyos.soaps to anon, authenticated;
 grant insert, update, delete on jyos.soaps to authenticated;
 grant select on jyos.allowed_users to authenticated;
-grant execute on function jyos.is_allowed_user() to authenticated;
+grant execute on function jyos.is_allowed_user() to anon, authenticated;

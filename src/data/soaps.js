@@ -13,8 +13,46 @@ export const STOCK_STATUS_META = {
   sold_out: { label: 'Sold Out', tone: 'out' },
 };
 
+export const PRODUCT_TYPES = {
+  soap: {
+    label: 'Cold-Process Soap',
+    plural: 'Soaps',
+    defaultWeight: '100g hand-cut bar',
+    defaultCureTime: '5 weeks air-cured',
+    defaultImage: '/images/hero.jpg',
+  },
+  lip_balm: {
+    label: 'Lip Balm',
+    plural: 'Lip Balms',
+    defaultWeight: '10g tin',
+    defaultCureTime: 'Freshly poured',
+    defaultImage: '/images/hero.jpg',
+  },
+  hair_oil: {
+    label: 'Hair Oil',
+    plural: 'Hair Oils',
+    defaultWeight: '100ml glass bottle',
+    defaultCureTime: 'Slow herbal infusion',
+    defaultImage: '/images/hero.jpg',
+  },
+  body_care: {
+    label: 'Body Care',
+    plural: 'Body Care',
+    defaultWeight: '100g jar',
+    defaultCureTime: 'Small-batch fresh',
+    defaultImage: '/images/hero.jpg',
+  },
+  other: {
+    label: 'Botanical Care',
+    plural: 'Other Products',
+    defaultWeight: '100g',
+    defaultCureTime: 'Small-batch fresh',
+    defaultImage: '/images/hero.jpg',
+  },
+};
+
 export const FILTER_OPTIONS = [
-  { id: 'all', label: 'All Soaps (6)' },
+  { id: 'all', label: 'All' },
   { id: 'dry-sensitive', label: 'Dry & Sensitive' },
   { id: 'oily-blemish', label: 'Oily & Blemish' },
   { id: 'glow', label: 'Brightening & Glow' },
@@ -25,6 +63,7 @@ export const FILTER_OPTIONS = [
 export const SOAPS = [
   {
     id: 'turmeric',
+    productType: 'soap',
     name: 'Turmeric, Saffron & Honey',
     shortTag: 'Brightening & Glow',
     categories: ['glow', 'everyday'],
@@ -50,9 +89,12 @@ export const SOAPS = [
     ],
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
+    isActive: true,
+    deletedAt: null,
   },
   {
     id: 'neem',
+    productType: 'soap',
     name: 'Neem, Tulsi & Tea Tree',
     shortTag: 'Clarifying Herbal',
     categories: ['oily-blemish', 'cooling'],
@@ -77,9 +119,12 @@ export const SOAPS = [
     ],
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
+    isActive: true,
+    deletedAt: null,
   },
   {
     id: 'lavender',
+    productType: 'soap',
     name: 'Lavender & Colloidal Oatmeal',
     shortTag: 'Ultra-Gentle Calm',
     categories: ['dry-sensitive', 'everyday'],
@@ -104,9 +149,12 @@ export const SOAPS = [
     ],
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
+    isActive: true,
+    deletedAt: null,
   },
   {
     id: 'sandalwood',
+    productType: 'soap',
     name: 'Sandalwood, Rose & Clay',
     shortTag: 'Velvet Glow',
     categories: ['glow', 'dry-sensitive'],
@@ -131,9 +179,12 @@ export const SOAPS = [
     ],
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
+    isActive: true,
+    deletedAt: null,
   },
   {
     id: 'aloe',
+    productType: 'soap',
     name: 'Aloe Vera & Cucumber',
     shortTag: 'Daily Hydration',
     categories: ['everyday', 'dry-sensitive', 'cooling'],
@@ -158,9 +209,12 @@ export const SOAPS = [
     ],
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
+    isActive: true,
+    deletedAt: null,
   },
   {
     id: 'charcoal',
+    productType: 'soap',
     name: 'Activated Charcoal & Peppermint',
     shortTag: 'Cooling Detox',
     categories: ['cooling', 'oily-blemish'],
@@ -184,6 +238,8 @@ export const SOAPS = [
     ],
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
+    isActive: true,
+    deletedAt: null,
   },
 ];
 

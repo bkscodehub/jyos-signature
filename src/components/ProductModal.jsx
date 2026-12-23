@@ -57,7 +57,7 @@ export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
                   {soap.aroma}
                 </div>
                 <div>
-                  <strong>Curing</strong>
+                  <strong>Curing / Prep</strong>
                   {soap.cureTime}
                 </div>
               </div>
@@ -88,7 +88,7 @@ export function ProductModal({ soap, onClose, onAddAndOpenBag }) {
                 >
                   {isSoldOut
                     ? 'Ask About Next Batch on WhatsApp'
-                    : 'Quick Order Just This Bar'}
+                    : 'Quick Order This Item'}
                 </a>
               </div>
             </div>

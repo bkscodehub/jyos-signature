@@ -101,7 +101,7 @@ export function BagDrawer({
         <div className="drawer-header">
           <div>
             <p className="eyebrow drawer-eyebrow">Direct Order</p>
-            <h3>Your Soap Bag</h3>
+            <h3>Your Order Bag</h3>
           </div>
           <button
             type="button"
@@ -118,16 +118,16 @@ export function BagDrawer({
         <div className="drawer-items">
           {entries.length === 0 ? (
             <div className="bag-empty">
-              <h4>Your soap bag is empty</h4>
+              <h4>Your order bag is empty</h4>
               <p>
-                Pick your favorite cold-process bars to automatically prepare a WhatsApp or Instagram DM order message.
+                Pick your favorite handmade products to automatically prepare a WhatsApp or Instagram DM order message.
               </p>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={onBrowseCollection}
               >
-                Browse Soaps
+                Browse Products
               </button>
             </div>
           ) : (
