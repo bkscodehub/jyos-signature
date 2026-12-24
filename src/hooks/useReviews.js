@@ -10,18 +10,21 @@ function mapReviewRow(row) {
     location: row.location || '',
     rating: Math.min(5, Math.max(1, Number(row.rating) || 5)),
     comment: row.comment || '',
-    // created_at is intentionally kept in DB only and not exposed in the UI
+    isApproved: row.is_approved !== false,
+    createdAt: row.created_at || null, // kept in DB/admin only, never shown on public storefront
   };
 }
 
-export function useReviews() {
-  const [reviews, setReviews] = useState(REVIEWS);
+export function useReviews(authKey = 'anon') {
+  const [allReviews, setAllReviews] = useState(
+    REVIEWS.map((r) => ({ ...r, isApproved: true, createdAt: null }))
+  );
   const [reviewsSource, setReviewsSource] = useState('fallback');
   const [loading, setLoading] = useState(Boolean(jyosDb));
 
   const reloadReviews = useCallback(async () => {
     if (!jyosDb) {
-      setReviews(REVIEWS);
+      setAllReviews(REVIEWS.map((r) => ({ ...r, isApproved: true, createdAt: null })));
       setReviewsSource('fallback');
       setLoading(false);
       return;
@@ -30,24 +33,24 @@ export function useReviews() {
     setLoading(true);
     const { data, error } = await jyosDb
       .from('reviews')
-      .select('id, product_id, author_name, location, rating, comment, is_approved')
+      .select('id, product_id, author_name, location, rating, comment, is_approved, created_at')
       .order('created_at', { ascending: false });
 
     if (error || !Array.isArray(data)) {
-      setReviews(REVIEWS);
+      setAllReviews(REVIEWS.map((r) => ({ ...r, isApproved: true, createdAt: null })));
       setReviewsSource('fallback');
       setLoading(false);
       return;
     }
 
-    setReviews(data.map(mapReviewRow));
+    setAllReviews(data.map(mapReviewRow));
     setReviewsSource('supabase');
     setLoading(false);
   }, []);
 
   useEffect(() => {
     reloadReviews();
-  }, [reloadReviews]);
+  }, [reloadReviews, authKey]);
 
   const submitReview = useCallback(
     async ({ productId, authorName, location, rating, comment }) => {
@@ -71,7 +74,7 @@ export function useReviews() {
       const { data, error } = await jyosDb
         .from('reviews')
         .insert(payload)
-        .select('id, product_id, author_name, location, rating, comment, is_approved')
+        .select('id, product_id, author_name, location, rating, comment, is_approved, created_at')
         .single();
 
       if (error) {
@@ -79,11 +82,51 @@ export function useReviews() {
       }
 
       const created = mapReviewRow(data);
-      setReviews((prev) => [created, ...prev]);
+      setAllReviews((prev) => [created, ...prev]);
       setReviewsSource('supabase');
       return { data: created, error: null };
     },
     []
+  );
+
+  const setReviewApproved = useCallback(async (id, nextApproved) => {
+    if (!jyosDb) {
+      return { error: new Error('Supabase is not configured.') };
+    }
+
+    const { data, error } = await jyosDb
+      .from('reviews')
+      .update({ is_approved: Boolean(nextApproved) })
+      .eq('id', id)
+      .select('id, product_id, author_name, location, rating, comment, is_approved, created_at')
+      .single();
+
+    if (error) {
+      return { error };
+    }
+
+    const updated = mapReviewRow(data);
+    setAllReviews((prev) => prev.map((r) => (r.id === id ? updated : r)));
+    return { data: updated, error: null };
+  }, []);
+
+  const deleteReview = useCallback(async (id) => {
+    if (!jyosDb) {
+      return { error: new Error('Supabase is not configured.') };
+    }
+
+    const { error } = await jyosDb.from('reviews').delete().eq('id', id);
+    if (error) {
+      return { error };
+    }
+
+    setAllReviews((prev) => prev.filter((r) => r.id !== id));
+    return { error: null };
+  }, []);
+
+  const reviews = useMemo(
+    () => allReviews.filter((r) => r.isApproved !== false),
+    [allReviews]
   );
 
   const ratingByProduct = useMemo(() => {
@@ -104,10 +147,13 @@ export function useReviews() {
 
   return {
     reviews,
+    allReviews,
     ratingByProduct,
     reviewsSource,
     loading,
     reloadReviews,
     submitReview,
+    setReviewApproved,
+    deleteReview,
   };
 }

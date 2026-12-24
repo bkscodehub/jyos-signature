@@ -3,7 +3,9 @@ import { AdminPanel } from './components/AdminPanel';
 import { BagDrawer } from './components/BagDrawer';
 import { Header } from './components/Header';
 import { ProductModal } from './components/ProductModal';
+import { ReviewsAdminPanel } from './components/ReviewsAdminPanel';
 import { ReviewsSection } from './components/ReviewsSection';
+import { TeamAdminPanel } from './components/TeamAdminPanel';
 import {
   buildWhatsAppUrl,
   FILTER_OPTIONS,
@@ -37,6 +39,8 @@ export default function App() {
   const [reviewFormSignal, setReviewFormSignal] = useState(0);
   const [bagOpen, setBagOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [reviewsAdminOpen, setReviewsAdminOpen] = useState(false);
+  const [teamAdminOpen, setTeamAdminOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const toastTimerRef = useRef(null);
 
@@ -46,7 +50,15 @@ export default function App() {
     toastTimerRef.current = setTimeout(() => setToastMsg(''), 3200);
   }, []);
 
-  const { user, displayName, loading: authLoading, signInWithGoogle, signOut } = useAuth(showToast);
+  const {
+    user,
+    allowedProfile,
+    displayName,
+    loading: authLoading,
+    signInWithGoogle,
+    signOut,
+  } = useAuth(showToast);
+  const userRole = allowedProfile?.role || 'family';
   const {
     products,
     activeProducts,
@@ -59,14 +71,22 @@ export default function App() {
   } = useCatalog(user?.id || 'anon');
   const {
     reviews,
+    allReviews,
     ratingByProduct,
     reviewsSource,
+    reloadReviews,
     submitReview,
-  } = useReviews();
+    setReviewApproved,
+    deleteReview,
+  } = useReviews(user?.id || 'anon');
 
   useEffect(() => {
-    if (!user && adminOpen) setAdminOpen(false);
-  }, [user, adminOpen]);
+    if (!user) {
+      if (adminOpen) setAdminOpen(false);
+      if (reviewsAdminOpen) setReviewsAdminOpen(false);
+      if (teamAdminOpen) setTeamAdminOpen(false);
+    }
+  }, [user, adminOpen, reviewsAdminOpen, teamAdminOpen]);
 
   useEffect(() => {
     try {
@@ -77,7 +97,7 @@ export default function App() {
   }, [bag]);
 
   useEffect(() => {
-    if (bagOpen || selectedSoapId || adminOpen) {
+    if (bagOpen || selectedSoapId || adminOpen || reviewsAdminOpen || teamAdminOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -85,7 +105,7 @@ export default function App() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [bagOpen, selectedSoapId, adminOpen]);
+  }, [bagOpen, selectedSoapId, adminOpen, reviewsAdminOpen, teamAdminOpen]);
 
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
@@ -221,7 +241,10 @@ export default function App() {
         bagCount={bagCount}
         onOpenBag={() => setBagOpen(true)}
         onOpenAdmin={() => setAdminOpen(true)}
+        onOpenReviewsAdmin={() => setReviewsAdminOpen(true)}
+        onOpenTeamAdmin={() => setTeamAdminOpen(true)}
         user={user}
+        userRole={userRole}
         displayName={displayName}
         authLoading={authLoading}
         onSignIn={signInWithGoogle}
@@ -850,6 +873,27 @@ export default function App() {
         onReloadCatalog={reloadCatalog}
         onNotify={showToast}
       />
+
+      <ReviewsAdminPanel
+        isOpen={reviewsAdminOpen}
+        reviews={allReviews}
+        products={products}
+        reviewsSource={reviewsSource}
+        onClose={() => setReviewsAdminOpen(false)}
+        onSetApproved={setReviewApproved}
+        onDeleteReview={deleteReview}
+        onReloadReviews={reloadReviews}
+        onNotify={showToast}
+      />
+
+      {userRole === 'admin' && (
+        <TeamAdminPanel
+          isOpen={teamAdminOpen}
+          currentUserEmail={user?.email || ''}
+          onClose={() => setTeamAdminOpen(false)}
+          onNotify={showToast}
+        />
+      )}
 
       <div className={`toast${toastMsg ? ' show' : ''}`} role="status" aria-live="polite">
         {toastMsg}
