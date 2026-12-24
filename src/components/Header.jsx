@@ -4,7 +4,10 @@ export function Header({
   bagCount,
   onOpenBag,
   onOpenAdmin,
+  onOpenReviewsAdmin,
+  onOpenTeamAdmin,
   user,
+  userRole,
   displayName,
   authLoading,
   onSignIn,
@@ -18,6 +21,10 @@ export function Header({
 
   return (
     <>
+      <div className="construction-banner" role="status">
+        <strong>Site Under Construction:</strong> We&apos;re still putting the finishing touches on Jyo&apos;s Signature. Thank you for your patience!
+      </div>
+
       <div className="top-bar">
         <div className="container top-bar-inner">
           <div className="top-auth" aria-live="polite">
@@ -38,6 +45,22 @@ export function Header({
                 >
                   Manage Products
                 </button>
+                <button
+                  type="button"
+                  className="top-auth-btn top-auth-btn-admin"
+                  onClick={onOpenReviewsAdmin}
+                >
+                  Manage Reviews
+                </button>
+                {userRole === 'admin' && (
+                  <button
+                    type="button"
+                    className="top-auth-btn top-auth-btn-admin"
+                    onClick={onOpenTeamAdmin}
+                  >
+                    Manage Team
+                  </button>
+                )}
                 <button
                   type="button"
                   className="top-auth-btn"

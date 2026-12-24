@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const PAGE_SIZE = 3;
+const MAX_AUTHOR_LEN = 60;
+const MAX_LOCATION_LEN = 60;
+const MAX_COMMENT_LEN = 500;
+
+function charCounterClass(remaining, max) {
+  return remaining <= Math.ceil(max * 0.1) ? 'char-count char-count-low' : 'char-count';
+}
 
 function renderStars(rating) {
   const filled = Math.min(5, Math.max(0, Math.round(rating)));
@@ -98,8 +105,20 @@ export function ReviewsSection({
       onNotify?.('Please enter your city or location.');
       return;
     }
+    if (location.trim().length > MAX_LOCATION_LEN) {
+      onNotify?.(`Location must be ${MAX_LOCATION_LEN} characters or fewer.`);
+      return;
+    }
+    if (authorName.trim().length > MAX_AUTHOR_LEN) {
+      onNotify?.(`Name must be ${MAX_AUTHOR_LEN} characters or fewer.`);
+      return;
+    }
     if (!comment.trim()) {
       onNotify?.('Please share a short review about your experience.');
+      return;
+    }
+    if (comment.trim().length > MAX_COMMENT_LEN) {
+      onNotify?.(`Review must be ${MAX_COMMENT_LEN} characters or fewer.`);
       return;
     }
 
@@ -258,10 +277,21 @@ export function ReviewsSection({
               </div>
 
               <label className="admin-field">
-                <span>Location (City) *</span>
+                <span className="field-label-row">
+                  <span>Location (City) *</span>
+                  <span
+                    className={charCounterClass(
+                      MAX_LOCATION_LEN - location.length,
+                      MAX_LOCATION_LEN
+                    )}
+                  >
+                    {location.length}/{MAX_LOCATION_LEN}
+                  </span>
+                </span>
                 <input
                   type="text"
                   required
+                  maxLength={MAX_LOCATION_LEN}
                   placeholder="e.g., Bengaluru"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
@@ -269,9 +299,20 @@ export function ReviewsSection({
               </label>
 
               <label className="admin-field">
-                <span>Your Name (optional)</span>
+                <span className="field-label-row">
+                  <span>Your Name (optional)</span>
+                  <span
+                    className={charCounterClass(
+                      MAX_AUTHOR_LEN - authorName.length,
+                      MAX_AUTHOR_LEN
+                    )}
+                  >
+                    {authorName.length}/{MAX_AUTHOR_LEN}
+                  </span>
+                </span>
                 <input
                   type="text"
+                  maxLength={MAX_AUTHOR_LEN}
                   placeholder="Leave blank for anonymous"
                   value={authorName}
                   onChange={(e) => setAuthorName(e.target.value)}
@@ -279,10 +320,21 @@ export function ReviewsSection({
               </label>
 
               <label className="admin-field review-field-full">
-                <span>Your Review *</span>
+                <span className="field-label-row">
+                  <span>Your Review *</span>
+                  <span
+                    className={charCounterClass(
+                      MAX_COMMENT_LEN - comment.length,
+                      MAX_COMMENT_LEN
+                    )}
+                  >
+                    {comment.length}/{MAX_COMMENT_LEN}
+                  </span>
+                </span>
                 <textarea
                   rows="3"
                   required
+                  maxLength={MAX_COMMENT_LEN}
                   placeholder="How did it feel on your skin, aroma, lather, or results?"
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}

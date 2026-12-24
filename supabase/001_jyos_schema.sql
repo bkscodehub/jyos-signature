@@ -164,10 +164,10 @@ on conflict (id) do nothing;
 create table if not exists jyos.reviews (
   id uuid primary key default gen_random_uuid(),
   product_id text not null references jyos.products(id) on delete cascade,
-  author_name text,
-  location text not null check (length(trim(location)) > 0),
+  author_name varchar(60),
+  location varchar(60) not null check (char_length(trim(location)) > 0),
   rating smallint not null check (rating between 1 and 5),
-  comment text not null check (length(trim(comment)) > 0),
+  comment varchar(500) not null check (char_length(trim(comment)) > 0),
   is_approved boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -206,7 +206,7 @@ values
   )
 on conflict (id) do nothing;
 
--- 4. Helper function for RLS write checks
+-- 4. Helper functions for RLS write checks
 create or replace function jyos.is_allowed_user()
 returns boolean
 language sql
@@ -221,6 +221,21 @@ as $$
   );
 $$;
 
+create or replace function jyos.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from jyos.allowed_users
+    where lower(email) = lower(auth.jwt() ->> 'email')
+      and role = 'admin'
+  );
+$$;
+
 -- 5. Row-Level Security policies
 alter table jyos.allowed_users enable row level security;
 alter table jyos.products enable row level security;
@@ -232,6 +247,35 @@ create policy "Users can check own allowlist entry"
   for select
   to authenticated
   using (lower(email) = lower(auth.jwt() ->> 'email'));
+
+drop policy if exists "Admins can view all allowed users" on jyos.allowed_users;
+create policy "Admins can view all allowed users"
+  on jyos.allowed_users
+  for select
+  to authenticated
+  using (jyos.is_admin());
+
+drop policy if exists "Admins can insert allowed users" on jyos.allowed_users;
+create policy "Admins can insert allowed users"
+  on jyos.allowed_users
+  for insert
+  to authenticated
+  with check (jyos.is_admin());
+
+drop policy if exists "Admins can update allowed users" on jyos.allowed_users;
+create policy "Admins can update allowed users"
+  on jyos.allowed_users
+  for update
+  to authenticated
+  using (jyos.is_admin())
+  with check (jyos.is_admin());
+
+drop policy if exists "Admins can delete allowed users" on jyos.allowed_users;
+create policy "Admins can delete allowed users"
+  on jyos.allowed_users
+  for delete
+  to authenticated
+  using (jyos.is_admin());
 
 drop policy if exists "Public can view products" on jyos.products;
 create policy "Public can view products"
@@ -276,8 +320,9 @@ create policy "Anyone can submit a review"
   to anon, authenticated
   with check (
     rating between 1 and 5
-    and length(trim(location)) > 0
-    and length(trim(comment)) > 0
+    and char_length(trim(location)) between 1 and 60
+    and char_length(trim(comment)) between 1 and 500
+    and (author_name is null or char_length(trim(author_name)) <= 60)
     and is_approved = true
   );
 
@@ -302,5 +347,6 @@ grant select on jyos.products to anon, authenticated;
 grant insert, update, delete on jyos.products to authenticated;
 grant select, insert on jyos.reviews to anon, authenticated;
 grant update, delete on jyos.reviews to authenticated;
-grant select on jyos.allowed_users to authenticated;
+grant select, insert, update, delete on jyos.allowed_users to authenticated;
 grant execute on function jyos.is_allowed_user() to anon, authenticated;
+grant execute on function jyos.is_admin() to authenticated;
