@@ -1,13 +1,35 @@
-# Jyo's Signature — Cold-Process Herbal Handmade Soaps (SPA)
+# Jyo's Signature — Handmade Botanical Soaps & Skincare (SPA)
 
-A React + Vite Single-Page Application for **Jyo's Signature**, handcrafted cold-process herbal soaps made with natural ingredients and zero harsh chemicals, with **Supabase Google OAuth SSO**, a **Family Admin Panel**, and a dedicated **`jyos`** PostgreSQL schema.
+A responsive React + Vite Single-Page Application for **Jyo's Signature**, handcrafted cold-process herbal soaps, lip balms, hair oils, and botanical care made with natural ingredients and zero harsh chemicals. Powered by **Supabase** (dedicated **`jyos`** PostgreSQL schema, Google OAuth SSO, live catalog & reviews) and deployed on **Cloudflare Workers**.
 
-## Supabase Setup (`jyos` Schema + Allowlist)
+## Key Features
+- **Multi-Product Storefront:** Groups active products into separate sections (**Cold-Process Soaps**, **Lip Balms**, **Hair Oils**, **Body Care**, **Botanical Care**) and automatically hides any category with no active products.
+- **Skin-Concern Filtering & Skin Guide:** Interactive filtering, product detail modals with **Details / Reviews** tabs, and a **WhatsApp Order Bag** drawer (`919952965194`).
+- **Customer Reviews & Star Ratings:**
+  - Sliding 3-at-a-time **Real Skin Stories** carousel with smooth horizontal animation.
+  - Hover-to-select 1–5 star rating with a 5-second thank-you celebration animation on 4/5 stars.
+  - Enforced UI + DB length limits (`Name: 60`, `Location: 60`, `Review: 500`) with live `x/60` and `x/500` counters.
+  - `created_at` is stored in Postgres for ordering/auditing only and is never shown in the UI.
+  - Product cards show clickable average star ratings linked directly to each product's reviews tab.
+- **Role-Based Family & Admin Panels (Google OAuth SSO):**
+  - **Manage Products (`family` + `admin`):** Table view with visibility/type filters, **+ Add Product / Edit Product** form, and soft-delete (**Hide**) / **Reinstate**.
+  - **Manage Reviews (`family` + `admin`):** Hide/restore reviews softly or permanently delete them with two-click confirmation.
+  - **Manage Team (`admin` only):** Add/remove authorized Google emails and switch roles (`family` / `admin`) with self-lockout protection.
+- **Typography & Responsive Design:** Subsetted `Noto Sans` Rupee (`₹`) glyph fallback for clean straight-leg rendering, plus polished tablet and smartphone layouts (including hamburger nav at `860px` and `100dvh`/`94dvh` drawers & modals).
+- **Top Status Banner:** Currently displays a **Site Under Construction** banner at the top of the page.
 
-1. Open **Supabase Dashboard → SQL Editor** and run [supabase/001_jyos_schema.sql](supabase/001_jyos_schema.sql).
-   - Creates the `jyos` schema, `jyos.allowed_users` table (allowlist), `jyos.soaps` table (live catalog & curing status), and RLS policies.
-2. Open **Supabase Dashboard → Project Settings → Data API → Exposed schemas** and add **`jyos`**, then click **Save**.
-   *(Required for the browser client to access `supabase.schema('jyos')`.)*
+## Supabase Setup (`jyos` Schema)
+
+1. Open **Supabase Dashboard → Project Settings → Data API → Exposed schemas**, add **`jyos`**, and click **Save** *(required for `supabase.schema('jyos')`)*.
+2. **Fresh database:** Run [supabase/001_jyos_schema.sql](supabase/001_jyos_schema.sql) in **Supabase Dashboard → SQL Editor**. It creates:
+   - `jyos.allowed_users` (seeded team allowlist with `admin` / `family` roles)
+   - `jyos.products` (multi-product catalog with soft-delete flags `is_active`, `deleted_at`)
+   - `jyos.reviews` (customer reviews with `varchar(60)` / `varchar(500)` limits and 3 seeded reviews)
+   - `jyos.is_allowed_user()` and `jyos.is_admin()` `SECURITY DEFINER` helpers + RLS policies
+3. **Existing database upgrades (already applied in order):**
+   - [supabase/002_products_soft_delete.sql](supabase/002_products_soft_delete.sql) — Adds `product_type`, `is_active`, `deleted_at` and updates public `SELECT` RLS
+   - [supabase/003_products_rename_and_reviews.sql](supabase/003_products_rename_and_reviews.sql) — Renames `jyos.soaps` → `jyos.products`, creates `jyos.reviews`, and seeds initial 3 reviews
+   - [supabase/004_review_limits_and_admin_roles.sql](supabase/004_review_limits_and_admin_roles.sql) — Enforces `varchar(60)` / `varchar(500)` column & RLS limits and adds `jyos.is_admin()` + admin CRUD policies on `jyos.allowed_users`
 
 ## Local Development
 
@@ -26,19 +48,27 @@ A React + Vite Single-Page Application for **Jyo's Signature**, handcrafted cold
 
 ## Production Build & Cloudflare Deployment
 
-- **Build command:** `npm run build` (also configured in `wrangler.jsonc`)
-- **Output directory:** `dist` (configured via `wrangler.jsonc` with `single-page-application` routing)
+- **Build command:** `npm run build` (configured in `wrangler.jsonc`)
+- **Output directory:** `dist` (`single-page-application` asset handling in `wrangler.jsonc`)
 - **Environment variables** (in Cloudflare → Settings → Builds → Variables and secrets):
   - `VITE_SUPABASE_URL` = `https://adbnvshgcasjxgobxabb.supabase.co`
   - `VITE_SUPABASE_PUBLISHABLE_KEY` = your full `sb_publishable_...` key
 
 ## Project Structure
-- `supabase/001_jyos_schema.sql` — Domain schema (`jyos`), `allowed_users`, `soaps`, seed data, and RLS policies
+- `supabase/001_jyos_schema.sql` — Complete fresh-install schema (`jyos.allowed_users`, `jyos.products`, `jyos.reviews`, helpers, RLS, seed data)
+- `supabase/002_products_soft_delete.sql` — Migration adding multi-product types and soft delete
+- `supabase/003_products_rename_and_reviews.sql` — Migration renaming `jyos.soaps` → `jyos.products` and adding `jyos.reviews`
+- `supabase/004_review_limits_and_admin_roles.sql` — Migration enforcing review length limits and adding `jyos.is_admin()` team management policies
 - `src/lib/supabase.js` — Supabase client (`jyosDb = supabase.schema('jyos')`)
-- `src/hooks/useAuth.js` — Google OAuth SSO + DB-backed `jyos.allowed_users` check
-- `src/hooks/useCatalog.js` — Live `jyos.soaps` reader/updater with static fallback
-- `src/components/AdminPanel.jsx` — Family Admin Panel for editing price, stock status, curing label, and description
-- `src/components/Header.jsx` — Top-left Google SSO greeting, **Manage Soaps**, and **Sign out**
-- `src/components/ProductModal.jsx` & `src/components/BagDrawer.jsx` — Product modal and WhatsApp Order Bag
-- `src/data/soaps.js` — WhatsApp number (`919952965194`), fallback catalog, and stock status labels
+- `src/hooks/useAuth.js` — Google OAuth SSO + DB-backed `jyos.allowed_users` check and role loading
+- `src/hooks/useCatalog.js` — Live `jyos.products` reader/writer (add, edit, soft-delete/reinstate) with fallback
+- `src/hooks/useReviews.js` — Live `jyos.reviews` reader/writer, per-product rating aggregation, and moderation actions
+- `src/components/Header.jsx` — Under-construction banner, Google SSO bar, role-based admin menus, and responsive mobile nav
+- `src/components/AdminPanel.jsx` — Table-based **Manage Products** panel (add/edit/hide/reinstate)
+- `src/components/ReviewsAdminPanel.jsx` — **Manage Reviews** panel (hide/restore and permanently delete)
+- `src/components/TeamAdminPanel.jsx` — Admin-only **Manage Team** panel (`jyos.allowed_users`)
+- `src/components/ReviewsSection.jsx` — Sliding review carousel and submission form (hover-to-rate, 5s celebration, `x/60` & `x/500` counters)
+- `src/components/ProductModal.jsx` — Product modal with **Details / Reviews** tabs
+- `src/components/BagDrawer.jsx` — WhatsApp Order Bag drawer
+- `src/data/soaps.js` — Product type metadata, WhatsApp number (`919952965194`), fallback catalog & reviews
 - `wrangler.jsonc` — Cloudflare Workers build, SPA asset handling (`./dist`), and preview config
