@@ -173,7 +173,7 @@ export function ReviewsAdminPanel({
                 className={`admin-vis-tab${visibilityFilter === 'hidden' ? ' active' : ''}`}
                 onClick={() => setVisibilityFilter('hidden')}
               >
-                Hidden ({counts.hidden})
+                Pending / Hidden ({counts.hidden})
               </button>
             </div>
 
