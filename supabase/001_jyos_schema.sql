@@ -168,7 +168,7 @@ create table if not exists jyos.reviews (
   location varchar(60) not null check (char_length(trim(location)) > 0),
   rating smallint not null check (rating between 1 and 5),
   comment varchar(500) not null check (char_length(trim(comment)) > 0),
-  is_approved boolean not null default true,
+  is_approved boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -323,7 +323,7 @@ create policy "Anyone can submit a review"
     and char_length(trim(location)) between 1 and 60
     and char_length(trim(comment)) between 1 and 500
     and (author_name is null or char_length(trim(author_name)) <= 60)
-    and is_approved = true
+    and is_approved = false
   );
 
 drop policy if exists "Allowed users can update reviews" on jyos.reviews;

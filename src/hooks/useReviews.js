@@ -15,6 +15,9 @@ function mapReviewRow(row) {
   };
 }
 
+const PUBLIC_REVIEWS_LIMIT = 50;
+const ADMIN_REVIEWS_LIMIT = 200;
+
 export function useReviews(authKey = 'anon') {
   const [allReviews, setAllReviews] = useState(
     REVIEWS.map((r) => ({ ...r, isApproved: true, createdAt: null }))
@@ -31,10 +34,12 @@ export function useReviews(authKey = 'anon') {
     }
 
     setLoading(true);
+    const limit = authKey === 'anon' ? PUBLIC_REVIEWS_LIMIT : ADMIN_REVIEWS_LIMIT;
     const { data, error } = await jyosDb
       .from('reviews')
       .select('id, product_id, author_name, location, rating, comment, is_approved, created_at')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(limit);
 
     if (error || !Array.isArray(data)) {
       setAllReviews(REVIEWS.map((r) => ({ ...r, isApproved: true, createdAt: null })));
@@ -46,7 +51,7 @@ export function useReviews(authKey = 'anon') {
     setAllReviews(data.map(mapReviewRow));
     setReviewsSource('supabase');
     setLoading(false);
-  }, []);
+  }, [authKey]);
 
   useEffect(() => {
     reloadReviews();
@@ -68,23 +73,17 @@ export function useReviews(authKey = 'anon') {
         location: (location || '').trim(),
         rating: Math.min(5, Math.max(1, Math.round(Number(rating) || 5))),
         comment: (comment || '').trim(),
-        is_approved: true,
+        is_approved: false,
       };
 
-      const { data, error } = await jyosDb
-        .from('reviews')
-        .insert(payload)
-        .select('id, product_id, author_name, location, rating, comment, is_approved, created_at')
-        .single();
+      // Omit .select() so anonymous inserts succeed when SELECT RLS requires is_approved = true
+      const { error } = await jyosDb.from('reviews').insert(payload);
 
       if (error) {
         return { error };
       }
 
-      const created = mapReviewRow(data);
-      setAllReviews((prev) => [created, ...prev]);
-      setReviewsSource('supabase');
-      return { data: created, error: null };
+      return { data: null, error: null };
     },
     []
   );

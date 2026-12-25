@@ -122,6 +122,17 @@ export function ReviewsSection({
       return;
     }
 
+    const now = Date.now();
+    try {
+      const lastSubmitted = Number(localStorage.getItem('jyos_review_last_submit') || 0);
+      if (now - lastSubmitted < 60_000) {
+        onNotify?.('Please wait a minute before submitting another review.');
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     setSubmitting(true);
     const { error } = await onSubmitReview({
       productId,
@@ -135,12 +146,18 @@ export function ReviewsSection({
     if (error) {
       onNotify?.(
         error.message ||
-          'Could not save your review right now. Please make sure supabase/003_products_rename_and_reviews.sql has been run.'
+          'Could not save your review right now. Please try again later.'
       );
       return;
     }
 
-    onNotify?.('Thank you! Your review has been posted.');
+    try {
+      localStorage.setItem('jyos_review_last_submit', String(now));
+    } catch {
+      // ignore storage errors
+    }
+
+    onNotify?.('Thank you! Your review has been submitted and will appear after approval.');
     setAuthorName('');
     setLocation('');
     setComment('');
