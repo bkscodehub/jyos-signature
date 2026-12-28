@@ -27,7 +27,7 @@ export function TeamAdminPanel({ isOpen, currentUserEmail, onClose, onNotify }) 
     if (error) {
       setErrorMsg(
         error.message ||
-          'Could not load team members. Run supabase/004_review_limits_and_admin_roles.sql.'
+          'Could not load team members. Please verify your admin permissions.'
       );
       setLoading(false);
       return;
@@ -79,7 +79,7 @@ export function TeamAdminPanel({ isOpen, currentUserEmail, onClose, onNotify }) 
     if (error) {
       onNotify?.(
         error.message ||
-          'Could not add member. Run supabase/004_review_limits_and_admin_roles.sql in Supabase.'
+          'Could not add member. Please verify your admin permissions and try again.'
       );
       return;
     }
@@ -144,7 +144,7 @@ export function TeamAdminPanel({ isOpen, currentUserEmail, onClose, onNotify }) 
       >
         <div className="admin-header">
           <div>
-            <p className="eyebrow drawer-eyebrow">Admin Only &middot; Schema: jyos</p>
+            <p className="eyebrow drawer-eyebrow">Admin Only</p>
             <h3 id="teamAdminTitle">Manage Team &amp; Access</h3>
           </div>
           <div className="admin-header-actions">
@@ -167,11 +167,11 @@ export function TeamAdminPanel({ isOpen, currentUserEmail, onClose, onNotify }) 
             <span className="admin-source-warn">{errorMsg}</span>
           ) : members.length <= 1 ? (
             <span className="admin-source-warn">
-              Only seeing your own row? Run <code>supabase/004_review_limits_and_admin_roles.sql</code> in Supabase SQL Editor so admins can view and manage all team members.
+              Only your account is currently visible. Please ensure team admin permissions are configured.
             </span>
           ) : (
             <span className="admin-source-ok">
-              Only emails listed in <code>jyos.allowed_users</code> can sign in and manage products or reviews.
+              Only authorized team emails can sign in and manage products or reviews.
             </span>
           )}
         </div>

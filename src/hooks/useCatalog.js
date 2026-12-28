@@ -83,7 +83,7 @@ function normalizeIngredients(raw) {
     .filter(Boolean);
 }
 
-function buildWritePayload(input, updatedBy, safeImage) {
+function buildWritePayload(input, safeImage) {
   const typeMeta = PRODUCT_TYPES[input.productType] || PRODUCT_TYPES.soap;
   return {
     product_type: input.productType || 'soap',
@@ -101,8 +101,6 @@ function buildWritePayload(input, updatedBy, safeImage) {
     ingredients: normalizeIngredients(input.ingredients),
     stock_status: input.stockStatus || 'in_stock',
     batch_ready_label: (input.batchReadyLabel || '').trim() || 'Ready now',
-    updated_at: new Date().toISOString(),
-    updated_by: updatedBy || null,
   };
 }
 
@@ -186,7 +184,7 @@ export function useCatalog(authKey = 'anon') {
 
       const payload = {
         id,
-        ...buildWritePayload(input, updatedBy, safeImage),
+        ...buildWritePayload(input, safeImage),
         is_active: true,
         deleted_at: null,
         sort_order: maxSortOrder + 1,
@@ -228,7 +226,7 @@ export function useCatalog(authKey = 'anon') {
       };
     }
 
-    const payload = buildWritePayload(input, updatedBy, safeImage);
+    const payload = buildWritePayload(input, safeImage);
 
     const { data, error } = await jyosDb
       .from(tableRef.current)
@@ -259,8 +257,6 @@ export function useCatalog(authKey = 'anon') {
     const payload = {
       is_active: Boolean(nextIsActive),
       deleted_at: nextIsActive ? null : new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      updated_by: updatedBy || null,
     };
 
     const { data, error } = await jyosDb

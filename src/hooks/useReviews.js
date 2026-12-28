@@ -17,6 +17,8 @@ function mapReviewRow(row) {
 
 const PUBLIC_REVIEWS_LIMIT = 50;
 const ADMIN_REVIEWS_LIMIT = 200;
+const PUBLIC_REVIEW_COLUMNS = 'id, product_id, author_name, location, rating, comment, is_approved';
+const ADMIN_REVIEW_COLUMNS = `${PUBLIC_REVIEW_COLUMNS}, created_at`;
 
 export function useReviews(authKey = 'anon') {
   const [allReviews, setAllReviews] = useState(
@@ -34,10 +36,12 @@ export function useReviews(authKey = 'anon') {
     }
 
     setLoading(true);
-    const limit = authKey === 'anon' ? PUBLIC_REVIEWS_LIMIT : ADMIN_REVIEWS_LIMIT;
+    const isAnon = !authKey || authKey === 'anon';
+    const limit = isAnon ? PUBLIC_REVIEWS_LIMIT : ADMIN_REVIEWS_LIMIT;
+    const selectColumns = isAnon ? PUBLIC_REVIEW_COLUMNS : ADMIN_REVIEW_COLUMNS;
     const { data, error } = await jyosDb
       .from('reviews')
-      .select('id, product_id, author_name, location, rating, comment, is_approved, created_at')
+      .select(selectColumns)
       .order('created_at', { ascending: false })
       .limit(limit);
 

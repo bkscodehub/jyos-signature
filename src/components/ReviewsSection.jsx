@@ -212,7 +212,7 @@ export function ReviewsSection({
               </div>
               {reviewsSource !== 'supabase' && (
                 <span className="review-form-note">
-                  Run <code>003_products_rename_and_reviews.sql</code> in Supabase to enable saving.
+                  Reviews are temporarily unavailable. Please try again later.
                 </span>
               )}
             </div>

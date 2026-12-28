@@ -25,20 +25,21 @@ export function useAuth(onNotify) {
         return;
       }
 
-      const email = session.user.email?.trim() || '';
+      const email = (session.user.email?.trim() || '').toLowerCase();
       const { data, error } = await jyosDb
         .from('allowed_users')
         .select('email, display_name, role')
-        .ilike('email', email)
+        .eq('email', email)
         .maybeSingle();
 
       if (!active) return;
 
       if (error) {
+        console.warn('Allowlist check failed:', error.message);
         await supabase.auth.signOut();
         if (!active) return;
         const msg =
-          'Could not verify family allowlist. Run supabase/001_jyos_schema.sql and expose schema "jyos" in Supabase Settings → Data API.';
+          'Could not verify your access right now. Please try again later.';
         setUser(null);
         setAllowedProfile(null);
         setAuthMessage(msg);
@@ -89,7 +90,7 @@ export function useAuth(onNotify) {
   const signInWithGoogle = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) {
       const msg =
-        'Add your full sb_publishable_... key to VITE_SUPABASE_PUBLISHABLE_KEY in .env (and Cloudflare env vars) to enable Google sign-in.';
+        'Sign-in is currently unavailable. Please contact the site administrator.';
       setAuthMessage(msg);
       onNotify?.(msg);
       return;

@@ -6,9 +6,9 @@ create schema if not exists jyos;
 
 -- 1. Authorized family allowlist (replaces VITE_ALLOWED_EMAILS)
 create table if not exists jyos.allowed_users (
-  email text primary key,
+  email text primary key check (email = lower(email) and email <> ''),
   display_name text,
-  role text not null default 'family',
+  role text not null default 'family' check (role in ('admin', 'family')),
   created_at timestamptz not null default now()
 );
 
@@ -22,22 +22,23 @@ create table if not exists jyos.allowed_users (
 -- 2. Live product catalog & curing inventory
 create table if not exists jyos.products (
   id text primary key,
-  product_type text not null default 'soap',
-  name text not null,
-  short_tag text not null,
+  product_type text not null default 'soap'
+    check (product_type in ('soap', 'lip_balm', 'hair_oil', 'body_care', 'other')),
+  name text not null check (char_length(name) between 1 and 120),
+  short_tag text not null check (char_length(short_tag) <= 60),
   categories text[] not null default '{}',
-  skin_type text not null,
+  skin_type text not null check (char_length(skin_type) <= 100),
   price integer not null check (price >= 0),
-  weight text not null default '100g hand-cut bar',
-  cure_time text not null default '5 weeks air-cured',
-  aroma text not null,
+  weight text not null default '100g hand-cut bar' check (char_length(weight) <= 60),
+  cure_time text not null default '5 weeks air-cured' check (char_length(cure_time) <= 60),
+  aroma text not null check (char_length(aroma) <= 120),
   image text not null check (image ~ '^(/images/|https://)' and image not like '%..%'),
-  summary text not null,
-  why_love text not null,
+  summary text not null check (char_length(summary) <= 500),
+  why_love text not null check (char_length(why_love) <= 1000),
   ingredients text[] not null default '{}',
   stock_status text not null default 'in_stock'
     check (stock_status in ('in_stock', 'low_stock', 'curing', 'sold_out')),
-  batch_ready_label text not null default 'Ready now',
+  batch_ready_label text not null default 'Ready now' check (char_length(batch_ready_label) <= 80),
   is_active boolean not null default true,
   deleted_at timestamptz,
   sort_order integer not null default 0,
@@ -288,21 +289,62 @@ create policy "Admins can update allowed users"
   on jyos.allowed_users
   for update
   to authenticated
-  using (jyos.is_admin())
-  with check (jyos.is_admin());
+  using (
+    jyos.is_admin()
+    and lower(email) <> lower(auth.jwt() ->> 'email')
+  )
+  with check (
+    jyos.is_admin()
+    and lower(email) <> lower(auth.jwt() ->> 'email')
+  );
 
 drop policy if exists "Admins can delete allowed users" on jyos.allowed_users;
 create policy "Admins can delete allowed users"
   on jyos.allowed_users
   for delete
   to authenticated
-  using (jyos.is_admin());
+  using (
+    jyos.is_admin()
+    and lower(email) <> lower(auth.jwt() ->> 'email')
+  );
+
+-- Server-side audit trigger for jyos.products
+create or replace function jyos.set_product_audit_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  jwt_email text := nullif(lower(trim(coalesce(auth.jwt() ->> 'email', ''))), '');
+begin
+  new.updated_at := now();
+  if jwt_email is not null then
+    new.updated_by := jwt_email;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_products_audit on jyos.products;
+create trigger trg_products_audit
+  before insert or update on jyos.products
+  for each row
+  execute function jyos.set_product_audit_fields();
 
 drop policy if exists "Public can view products" on jyos.products;
-create policy "Public can view products"
+drop policy if exists "Anon can view active products" on jyos.products;
+drop policy if exists "Authenticated can view products" on jyos.products;
+create policy "Anon can view active products"
   on jyos.products
   for select
-  to anon, authenticated
+  to anon
+  using (is_active = true);
+
+create policy "Authenticated can view products"
+  on jyos.products
+  for select
+  to authenticated
   using (is_active = true or jyos.is_allowed_user());
 
 drop policy if exists "Allowed users can insert products" on jyos.products;
@@ -328,10 +370,18 @@ create policy "Allowed users can delete products"
   using (jyos.is_allowed_user());
 
 drop policy if exists "Public can view approved reviews" on jyos.reviews;
-create policy "Public can view approved reviews"
+drop policy if exists "Anon can view approved reviews" on jyos.reviews;
+drop policy if exists "Authenticated can view reviews" on jyos.reviews;
+create policy "Anon can view approved reviews"
   on jyos.reviews
   for select
-  to anon, authenticated
+  to anon
+  using (is_approved = true);
+
+create policy "Authenticated can view reviews"
+  on jyos.reviews
+  for select
+  to authenticated
   using (is_approved = true or jyos.is_allowed_user());
 
 drop policy if exists "Anyone can submit a review" on jyos.reviews;
@@ -389,5 +439,5 @@ grant select, insert on jyos.reviews to anon, authenticated;
 grant update, delete on jyos.reviews to authenticated;
 grant select, insert, update, delete on jyos.allowed_users to authenticated;
 grant execute on function jyos.is_email_confirmed() to authenticated;
-grant execute on function jyos.is_allowed_user() to anon, authenticated;
+grant execute on function jyos.is_allowed_user() to authenticated;
 grant execute on function jyos.is_admin() to authenticated;
