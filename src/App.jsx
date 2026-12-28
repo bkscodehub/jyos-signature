@@ -22,7 +22,19 @@ import { useReviews } from './hooks/useReviews';
 function loadInitialBag() {
   try {
     const raw = localStorage.getItem('jyos_bag');
-    return raw ? JSON.parse(raw) : {};
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return {};
+    }
+    const clean = {};
+    Object.entries(parsed).forEach(([key, value]) => {
+      const qty = Number(value);
+      if (key && Number.isInteger(qty) && qty >= 1 && qty <= 99) {
+        clean[key] = qty;
+      }
+    });
+    return clean;
   } catch {
     return {};
   }

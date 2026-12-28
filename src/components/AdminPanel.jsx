@@ -206,7 +206,7 @@ export function AdminPanel({
     if (result?.error) {
       onNotify?.(
         result.error.message ||
-          'Could not save product. Run supabase/002_products_soft_delete.sql and check your allowlist.'
+          'Could not save product. Please check your permissions and try again.'
       );
       return;
     }
@@ -225,7 +225,7 @@ export function AdminPanel({
     if (error) {
       onNotify?.(
         error.message ||
-          'Could not update visibility. Run supabase/002_products_soft_delete.sql in Supabase.'
+          'Could not update product visibility. Please try again.'
       );
       return;
     }
@@ -254,7 +254,7 @@ export function AdminPanel({
       >
         <div className="admin-header">
           <div>
-            <p className="eyebrow drawer-eyebrow">Family Admin &middot; Schema: jyos</p>
+            <p className="eyebrow drawer-eyebrow">Family &amp; Admin</p>
             <h3 id="adminPanelTitle">
               {view === 'form'
                 ? editingId
@@ -305,11 +305,11 @@ export function AdminPanel({
         <div className="admin-status-bar">
           {isLive ? (
             <span className="admin-source-ok">
-              Connected to live Supabase catalog (<code>jyos.{catalogTable}</code>)
+              Connected to live product catalog
             </span>
           ) : (
             <span className="admin-source-warn">
-              Showing fallback catalog &mdash; run <code>supabase/001_jyos_schema.sql</code> and <code>supabase/002_products_soft_delete.sql</code> in Supabase SQL Editor and add <code>jyos</code> to <strong>Settings &rarr; Data API &rarr; Exposed schemas</strong> to enable saving.
+              Showing fallback catalog &mdash; live catalog is temporarily unavailable for editing.
             </span>
           )}
         </div>

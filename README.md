@@ -33,6 +33,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
    - [supabase/004_review_limits_and_admin_roles.sql](supabase/004_review_limits_and_admin_roles.sql) — Enforces `varchar(60)` / `varchar(500)` column & RLS limits and adds `jyos.is_admin()` + admin CRUD policies on `jyos.allowed_users`
    - [supabase/005_review_premoderation.sql](supabase/005_review_premoderation.sql) — Requires admin pre-moderation for public reviews (`is_approved = false`)
    - [supabase/006_security_hardening.sql](supabase/006_security_hardening.sql) — Adds `jyos.is_email_confirmed()` check to RLS helpers, restricts `anon` `SELECT` columns on `jyos.products` (hiding `updated_by`), and adds `products_image_safe_url` check constraint
+   - [supabase/007_low_severity_hardening.sql](supabase/007_low_severity_hardening.sql) — Normalizes emails & adds `CHECK` constraints, enforces admin self-lockout protection in RLS, adds server-side product audit trigger, splits `anon`/`authenticated` `SELECT` policies, and revokes `anon` execute on `jyos.is_allowed_user()`
 
 ## Local Development
 
@@ -64,6 +65,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - `supabase/004_review_limits_and_admin_roles.sql` — Migration enforcing review length limits and adding `jyos.is_admin()` team management policies
 - `supabase/005_review_premoderation.sql` — Migration requiring pre-moderation on public reviews
 - `supabase/006_security_hardening.sql` — Migration hardening RLS email confirmation, `anon` column grants on `jyos.products`, and safe image URL checks
+- `supabase/007_low_severity_hardening.sql` — Migration adding `CHECK` constraints, self-lockout RLS, server-side product audit trigger, split `anon`/`authenticated` policies, and revoking `anon` execute on `jyos.is_allowed_user()`
 - `public/_headers` — HTTP security headers and Content Security Policy for Cloudflare static assets
 - `src/lib/supabase.js` — Supabase client (`jyosDb = supabase.schema('jyos')`)
 - `src/hooks/useAuth.js` — Google OAuth SSO + DB-backed `jyos.allowed_users` check and role loading

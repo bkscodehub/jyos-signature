@@ -111,7 +111,7 @@ export function ReviewsAdminPanel({
       >
         <div className="admin-header">
           <div>
-            <p className="eyebrow drawer-eyebrow">Family &amp; Admin &middot; Schema: jyos</p>
+            <p className="eyebrow drawer-eyebrow">Family &amp; Admin</p>
             <h3 id="reviewsAdminTitle">Manage Customer Reviews</h3>
           </div>
           <div className="admin-header-actions">
@@ -136,11 +136,11 @@ export function ReviewsAdminPanel({
         <div className="admin-status-bar">
           {isLive ? (
             <span className="admin-source-ok">
-              Connected to live Supabase reviews (<code>jyos.reviews</code>) &mdash; hide reviews temporarily or delete them permanently.
+              Connected to live customer reviews &mdash; hide reviews temporarily or delete them permanently.
             </span>
           ) : (
             <span className="admin-source-warn">
-              Showing fallback reviews &mdash; run <code>supabase/003_products_rename_and_reviews.sql</code> and <code>supabase/004_review_limits_and_admin_roles.sql</code> in Supabase SQL Editor.
+              Showing fallback reviews &mdash; live review moderation is temporarily unavailable.
             </span>
           )}
         </div>
