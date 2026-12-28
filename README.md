@@ -17,6 +17,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
   - **Manage Team (`admin` only):** Add/remove authorized Google emails and switch roles (`family` / `admin`) with self-lockout protection.
 - **Typography & Responsive Design:** Subsetted `Noto Sans` Rupee (`₹`) glyph fallback for clean straight-leg rendering, plus polished tablet and smartphone layouts (including hamburger nav at `860px` and `100dvh`/`94dvh` drawers & modals).
 - **Top Status Banner:** Currently displays a **Site Under Construction** banner at the top of the page.
+- **Security Hardening:** HTTP security headers & CSP via `public/_headers`, email-confirmation checks in RLS helpers, column-level `anon` grants (hiding staff emails in `updated_by`), product image URL validation, and review pre-moderation.
 
 ## Supabase Setup (`jyos` Schema)
 
@@ -30,6 +31,8 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
    - [supabase/002_products_soft_delete.sql](supabase/002_products_soft_delete.sql) — Adds `product_type`, `is_active`, `deleted_at` and updates public `SELECT` RLS
    - [supabase/003_products_rename_and_reviews.sql](supabase/003_products_rename_and_reviews.sql) — Renames `jyos.soaps` → `jyos.products`, creates `jyos.reviews`, and seeds initial 3 reviews
    - [supabase/004_review_limits_and_admin_roles.sql](supabase/004_review_limits_and_admin_roles.sql) — Enforces `varchar(60)` / `varchar(500)` column & RLS limits and adds `jyos.is_admin()` + admin CRUD policies on `jyos.allowed_users`
+   - [supabase/005_review_premoderation.sql](supabase/005_review_premoderation.sql) — Requires admin pre-moderation for public reviews (`is_approved = false`)
+   - [supabase/006_security_hardening.sql](supabase/006_security_hardening.sql) — Adds `jyos.is_email_confirmed()` check to RLS helpers, restricts `anon` `SELECT` columns on `jyos.products` (hiding `updated_by`), and adds `products_image_safe_url` check constraint
 
 ## Local Development
 
@@ -59,6 +62,9 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - `supabase/002_products_soft_delete.sql` — Migration adding multi-product types and soft delete
 - `supabase/003_products_rename_and_reviews.sql` — Migration renaming `jyos.soaps` → `jyos.products` and adding `jyos.reviews`
 - `supabase/004_review_limits_and_admin_roles.sql` — Migration enforcing review length limits and adding `jyos.is_admin()` team management policies
+- `supabase/005_review_premoderation.sql` — Migration requiring pre-moderation on public reviews
+- `supabase/006_security_hardening.sql` — Migration hardening RLS email confirmation, `anon` column grants on `jyos.products`, and safe image URL checks
+- `public/_headers` — HTTP security headers and Content Security Policy for Cloudflare static assets
 - `src/lib/supabase.js` — Supabase client (`jyosDb = supabase.schema('jyos')`)
 - `src/hooks/useAuth.js` — Google OAuth SSO + DB-backed `jyos.allowed_users` check and role loading
 - `src/hooks/useCatalog.js` — Live `jyos.products` reader/writer (add, edit, soft-delete/reinstate) with fallback

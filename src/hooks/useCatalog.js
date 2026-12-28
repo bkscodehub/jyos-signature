@@ -2,6 +2,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCT_TYPES, SOAPS } from '../data/soaps';
 import { jyosDb } from '../lib/supabase';
 
+const PUBLIC_PRODUCT_COLUMNS =
+  'id, product_type, name, short_tag, categories, skin_type, price, weight, cure_time, aroma, image, summary, why_love, ingredients, stock_status, batch_ready_label, is_active, sort_order';
+const ADMIN_PRODUCT_COLUMNS = `${PUBLIC_PRODUCT_COLUMNS}, deleted_at, updated_at, updated_by`;
+
+function validateImageUrl(raw) {
+  const value = (raw || '').trim();
+  if (!value) return '/images/hero.jpg';
+  if (value.startsWith('/images/') && !value.includes('..')) {
+    return value;
+  }
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    // invalid URL
+  }
+  return null;
+}
+
 function isMissingTableError(error) {
   if (!error) return false;
   const code = String(error.code || '');
@@ -62,7 +83,7 @@ function normalizeIngredients(raw) {
     .filter(Boolean);
 }
 
-function buildWritePayload(input, updatedBy) {
+function buildWritePayload(input, updatedBy, safeImage) {
   const typeMeta = PRODUCT_TYPES[input.productType] || PRODUCT_TYPES.soap;
   return {
     product_type: input.productType || 'soap',
@@ -74,7 +95,7 @@ function buildWritePayload(input, updatedBy) {
     weight: (input.weight || '').trim() || typeMeta.defaultWeight,
     cure_time: (input.cureTime || '').trim() || typeMeta.defaultCureTime,
     aroma: (input.aroma || '').trim() || 'Natural botanical',
-    image: (input.image || '').trim() || typeMeta.defaultImage || '/images/hero.jpg',
+    image: safeImage || typeMeta.defaultImage || '/images/hero.jpg',
     summary: (input.summary || '').trim(),
     why_love: (input.whyLove || '').trim() || (input.summary || '').trim(),
     ingredients: normalizeIngredients(input.ingredients),
@@ -86,6 +107,8 @@ function buildWritePayload(input, updatedBy) {
 }
 
 export function useCatalog(authKey = 'anon') {
+  const isSignedIn = Boolean(authKey && authKey !== 'anon');
+  const selectColumns = isSignedIn ? ADMIN_PRODUCT_COLUMNS : PUBLIC_PRODUCT_COLUMNS;
   const tableRef = useRef('products');
   const [catalogTable, setCatalogTable] = useState('products');
   const [products, setProducts] = useState(SOAPS);
@@ -104,14 +127,14 @@ export function useCatalog(authKey = 'anon') {
     let activeTable = tableRef.current;
     let { data, error } = await jyosDb
       .from(activeTable)
-      .select('*')
+      .select(selectColumns)
       .order('sort_order', { ascending: true });
 
     if (error && activeTable === 'products' && isMissingTableError(error)) {
       activeTable = 'soaps';
       const fallbackRes = await jyosDb
         .from('soaps')
-        .select('*')
+        .select(selectColumns)
         .order('sort_order', { ascending: true });
       data = fallbackRes.data;
       error = fallbackRes.error;
@@ -129,7 +152,7 @@ export function useCatalog(authKey = 'anon') {
     setProducts(data.map(mapProductRow));
     setCatalogSource('supabase');
     setLoading(false);
-  }, []);
+  }, [selectColumns]);
 
   useEffect(() => {
     reloadCatalog();
@@ -145,6 +168,15 @@ export function useCatalog(authKey = 'anon') {
         };
       }
 
+      const safeImage = validateImageUrl(input.image);
+      if (!safeImage) {
+        return {
+          error: new Error(
+            'Image URL must be a local /images/... path or an https:// URL.'
+          ),
+        };
+      }
+
       const existingIds = new Set(products.map((p) => p.id));
       const id = makeSlugId(input.name, existingIds);
       const maxSortOrder = products.reduce(
@@ -154,7 +186,7 @@ export function useCatalog(authKey = 'anon') {
 
       const payload = {
         id,
-        ...buildWritePayload(input, updatedBy),
+        ...buildWritePayload(input, updatedBy, safeImage),
         is_active: true,
         deleted_at: null,
         sort_order: maxSortOrder + 1,
@@ -163,7 +195,7 @@ export function useCatalog(authKey = 'anon') {
       const { data, error } = await jyosDb
         .from(tableRef.current)
         .insert(payload)
-        .select('*')
+        .select(ADMIN_PRODUCT_COLUMNS)
         .single();
 
       if (error) {
@@ -187,13 +219,22 @@ export function useCatalog(authKey = 'anon') {
       };
     }
 
-    const payload = buildWritePayload(input, updatedBy);
+    const safeImage = validateImageUrl(input.image);
+    if (!safeImage) {
+      return {
+        error: new Error(
+          'Image URL must be a local /images/... path or an https:// URL.'
+        ),
+      };
+    }
+
+    const payload = buildWritePayload(input, updatedBy, safeImage);
 
     const { data, error } = await jyosDb
       .from(tableRef.current)
       .update(payload)
       .eq('id', id)
-      .select('*')
+      .select(ADMIN_PRODUCT_COLUMNS)
       .single();
 
     if (error) {
@@ -226,7 +267,7 @@ export function useCatalog(authKey = 'anon') {
       .from(tableRef.current)
       .update(payload)
       .eq('id', id)
-      .select('*')
+      .select(ADMIN_PRODUCT_COLUMNS)
       .single();
 
     if (error) {

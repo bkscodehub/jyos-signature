@@ -12,12 +12,12 @@ create table if not exists jyos.allowed_users (
   created_at timestamptz not null default now()
 );
 
--- Seed authorized family emails
-insert into jyos.allowed_users (email, display_name, role) values
-  ('karthikeyan.boopathy@gmail.com', 'Karthikeyan', 'admin'),
-  ('karthikeyan.tandl@gmail.com', 'Karthikeyan', 'family'),
-  ('jothilakshmi.karthikeyan@gmail.com', 'Jothilakshmi', 'family')
-on conflict (email) do nothing;
+-- Seed authorized family emails privately in Supabase Dashboard -> SQL Editor (do not commit personal emails)
+-- Example:
+-- insert into jyos.allowed_users (email, display_name, role) values
+--   ('admin@example.com', 'Admin Name', 'admin'),
+--   ('family@example.com', 'Family Name', 'family')
+-- on conflict (email) do nothing;
 
 -- 2. Live product catalog & curing inventory
 create table if not exists jyos.products (
@@ -31,7 +31,7 @@ create table if not exists jyos.products (
   weight text not null default '100g hand-cut bar',
   cure_time text not null default '5 weeks air-cured',
   aroma text not null,
-  image text not null,
+  image text not null check (image ~ '^(/images/|https://)' and image not like '%..%'),
   summary text not null,
   why_love text not null,
   ingredients text[] not null default '{}',
@@ -206,8 +206,8 @@ values
   )
 on conflict (id) do nothing;
 
--- 4. Helper functions for RLS write checks
-create or replace function jyos.is_allowed_user()
+-- 4. Helper functions for RLS write checks (require confirmed email in auth.users)
+create or replace function jyos.is_email_confirmed()
 returns boolean
 language sql
 stable
@@ -216,9 +216,26 @@ set search_path = ''
 as $$
   select exists (
     select 1
-    from jyos.allowed_users
-    where lower(email) = lower(auth.jwt() ->> 'email')
+    from auth.users u
+    where u.id = auth.uid()
+      and u.email_confirmed_at is not null
+      and lower(u.email) = lower(auth.jwt() ->> 'email')
   );
+$$;
+
+create or replace function jyos.is_allowed_user()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jyos.is_email_confirmed()
+    and exists (
+      select 1
+      from jyos.allowed_users
+      where lower(email) = lower(auth.jwt() ->> 'email')
+    );
 $$;
 
 create or replace function jyos.is_admin()
@@ -228,12 +245,13 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1
-    from jyos.allowed_users
-    where lower(email) = lower(auth.jwt() ->> 'email')
-      and role = 'admin'
-  );
+  select jyos.is_email_confirmed()
+    and exists (
+      select 1
+      from jyos.allowed_users
+      where lower(email) = lower(auth.jwt() ->> 'email')
+        and role = 'admin'
+    );
 $$;
 
 -- 5. Row-Level Security policies
@@ -246,7 +264,10 @@ create policy "Users can check own allowlist entry"
   on jyos.allowed_users
   for select
   to authenticated
-  using (lower(email) = lower(auth.jwt() ->> 'email'));
+  using (
+    lower(email) = lower(auth.jwt() ->> 'email')
+    and jyos.is_email_confirmed()
+  );
 
 drop policy if exists "Admins can view all allowed users" on jyos.allowed_users;
 create policy "Admins can view all allowed users"
@@ -343,10 +364,30 @@ create policy "Allowed users can delete reviews"
 
 -- 6. Schema & table grants
 grant usage on schema jyos to anon, authenticated;
-grant select on jyos.products to anon, authenticated;
-grant insert, update, delete on jyos.products to authenticated;
+grant select (
+  id,
+  product_type,
+  name,
+  short_tag,
+  categories,
+  skin_type,
+  price,
+  weight,
+  cure_time,
+  aroma,
+  image,
+  summary,
+  why_love,
+  ingredients,
+  stock_status,
+  batch_ready_label,
+  is_active,
+  sort_order
+) on jyos.products to anon;
+grant select, insert, update, delete on jyos.products to authenticated;
 grant select, insert on jyos.reviews to anon, authenticated;
 grant update, delete on jyos.reviews to authenticated;
 grant select, insert, update, delete on jyos.allowed_users to authenticated;
+grant execute on function jyos.is_email_confirmed() to authenticated;
 grant execute on function jyos.is_allowed_user() to anon, authenticated;
 grant execute on function jyos.is_admin() to authenticated;
