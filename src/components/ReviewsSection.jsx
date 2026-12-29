@@ -4,6 +4,8 @@ const PAGE_SIZE = 3;
 const MAX_AUTHOR_LEN = 60;
 const MAX_LOCATION_LEN = 60;
 const MAX_COMMENT_LEN = 500;
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || '';
+const TURNSTILE_ACTION = 'submit_review';
 
 function charCounterClass(remaining, max) {
   return remaining <= Math.ceil(max * 0.1) ? 'char-count char-count-low' : 'char-count';
@@ -35,6 +37,10 @@ export function ReviewsSection({
   const [authorName, setAuthorName] = useState('');
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
+  const turnstileContainerRef = useRef(null);
+  const turnstileWidgetIdRef = useRef(null);
 
   const productMap = useMemo(() => {
     const map = {};
@@ -74,6 +80,79 @@ export function ReviewsSection({
   }, [page, safePage]);
 
   useEffect(() => () => clearTimeout(thankYouTimerRef.current), []);
+
+  useEffect(() => {
+    if (!formOpen || !TURNSTILE_SITE_KEY) {
+      setTurnstileToken('');
+      setTurnstileError('');
+      return undefined;
+    }
+
+    let cancelled = false;
+    let pollTimer = null;
+
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current) return;
+      if (!window.turnstile || typeof window.turnstile.render !== 'function') {
+        pollTimer = setTimeout(mountWidget, 200);
+        return;
+      }
+      if (turnstileWidgetIdRef.current !== null) return;
+
+      turnstileWidgetIdRef.current = window.turnstile.render(
+        turnstileContainerRef.current,
+        {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: TURNSTILE_ACTION,
+          theme: 'light',
+          callback: (token) => {
+            if (!cancelled) {
+              setTurnstileToken(token);
+              setTurnstileError('');
+            }
+          },
+          'expired-callback': () => {
+            if (!cancelled) {
+              setTurnstileToken('');
+              setTurnstileError('Verification expired. Please complete the check again.');
+            }
+          },
+          'error-callback': () => {
+            if (!cancelled) {
+              setTurnstileToken('');
+              setTurnstileError('Could not load verification. Please refresh and try again.');
+            }
+          },
+        }
+      );
+    };
+
+    mountWidget();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(pollTimer);
+      if (
+        turnstileWidgetIdRef.current !== null &&
+        window.turnstile &&
+        typeof window.turnstile.remove === 'function'
+      ) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+      }
+      turnstileWidgetIdRef.current = null;
+    };
+  }, [formOpen]);
+
+  const resetTurnstileWidget = () => {
+    setTurnstileToken('');
+    if (
+      turnstileWidgetIdRef.current !== null &&
+      window.turnstile &&
+      typeof window.turnstile.reset === 'function'
+    ) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
+  };
 
   const handleSelectStar = (value) => {
     if (value === rating) return;
@@ -122,6 +201,11 @@ export function ReviewsSection({
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      onNotify?.('Please complete the human verification check before posting.');
+      return;
+    }
+
     const now = Date.now();
     try {
       const lastSubmitted = Number(localStorage.getItem('jyos_review_last_submit') || 0);
@@ -140,8 +224,12 @@ export function ReviewsSection({
       location,
       rating,
       comment,
+      turnstileToken,
     });
     setSubmitting(false);
+
+    // Turnstile tokens are single-use; always reset after any submission attempt
+    resetTurnstileWidget();
 
     if (error) {
       onNotify?.(
@@ -359,6 +447,21 @@ export function ReviewsSection({
               </label>
             </div>
 
+            {TURNSTILE_SITE_KEY ? (
+              <div className="turnstile-wrap">
+                <div ref={turnstileContainerRef} />
+                {turnstileError && (
+                  <p className="turnstile-error" role="alert">
+                    {turnstileError}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="turnstile-error">
+                Verification widget is not configured yet.
+              </p>
+            )}
+
             <div className="review-form-actions">
               <button
                 type="button"
@@ -370,7 +473,7 @@ export function ReviewsSection({
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={submitting}
+                disabled={submitting || !TURNSTILE_SITE_KEY || !turnstileToken}
               >
                 {submitting ? 'Posting…' : 'Post Review'}
               </button>

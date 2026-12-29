@@ -384,18 +384,9 @@ create policy "Authenticated can view reviews"
   to authenticated
   using (is_approved = true or jyos.is_allowed_user());
 
+-- Public review inserts go through the Cloudflare Worker POST /api/reviews endpoint
+-- (Turnstile + per-IP rate limiting) using SUPABASE_SECRET_KEY.
 drop policy if exists "Anyone can submit a review" on jyos.reviews;
-create policy "Anyone can submit a review"
-  on jyos.reviews
-  for insert
-  to anon, authenticated
-  with check (
-    rating between 1 and 5
-    and char_length(trim(location)) between 1 and 60
-    and char_length(trim(comment)) between 1 and 500
-    and (author_name is null or char_length(trim(author_name)) <= 60)
-    and is_approved = false
-  );
 
 drop policy if exists "Allowed users can update reviews" on jyos.reviews;
 create policy "Allowed users can update reviews"
@@ -435,7 +426,7 @@ grant select (
   sort_order
 ) on jyos.products to anon;
 grant select, insert, update, delete on jyos.products to authenticated;
-grant select, insert on jyos.reviews to anon, authenticated;
+grant select on jyos.reviews to anon, authenticated;
 grant update, delete on jyos.reviews to authenticated;
 grant select, insert, update, delete on jyos.allowed_users to authenticated;
 grant execute on function jyos.is_email_confirmed() to authenticated;
