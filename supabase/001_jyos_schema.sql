@@ -404,7 +404,7 @@ create policy "Allowed users can delete reviews"
   using (jyos.is_allowed_user());
 
 -- 6. Schema & table grants
-grant usage on schema jyos to anon, authenticated;
+grant usage on schema jyos to anon, authenticated, service_role;
 grant select (
   id,
   product_type,
@@ -426,9 +426,11 @@ grant select (
   sort_order
 ) on jyos.products to anon;
 grant select, insert, update, delete on jyos.products to authenticated;
+grant select, insert, update, delete on jyos.products to service_role;
 grant select on jyos.reviews to anon, authenticated;
 grant update, delete on jyos.reviews to authenticated;
-grant select, insert, update, delete on jyos.allowed_users to authenticated;
+grant select, insert, update, delete on jyos.reviews to service_role;
+grant select, insert, update, delete on jyos.allowed_users to authenticated, service_role;
 grant execute on function jyos.is_email_confirmed() to authenticated;
 grant execute on function jyos.is_allowed_user() to authenticated;
 grant execute on function jyos.is_admin() to authenticated;
