@@ -17,7 +17,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
   - **Manage Team (`admin` only):** Add/remove authorized Google emails and switch roles (`family` / `admin`) with self-lockout protection.
 - **Typography & Responsive Design:** Subsetted `Noto Sans` Rupee (`₹`) glyph fallback for clean straight-leg rendering, plus polished tablet and smartphone layouts (including hamburger nav at `860px` and `100dvh`/`94dvh` drawers & modals).
 - **Top Status Banner:** Currently displays a **Site Under Construction** banner at the top of the page.
-- **Security Hardening:** HTTP security headers & CSP via `public/_headers`, email-confirmation checks in RLS helpers, column-level `anon` grants (hiding staff emails in `updated_by`), product image URL validation, and review pre-moderation.
+- **Security Hardening:** HTTP security headers & CSP via `public/_headers`, email-confirmation checks in RLS helpers, column-level `anon` grants (hiding staff emails in `updated_by`), product image URL validation, review pre-moderation, and a **Cloudflare Worker `POST /api/reviews`** endpoint with **Cloudflare Turnstile** + per-IP rate limiting.
 
 ## Supabase Setup (`jyos` Schema)
 
@@ -34,6 +34,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
    - [supabase/005_review_premoderation.sql](supabase/005_review_premoderation.sql) — Requires admin pre-moderation for public reviews (`is_approved = false`)
    - [supabase/006_security_hardening.sql](supabase/006_security_hardening.sql) — Adds `jyos.is_email_confirmed()` check to RLS helpers, restricts `anon` `SELECT` columns on `jyos.products` (hiding `updated_by`), and adds `products_image_safe_url` check constraint
    - [supabase/007_low_severity_hardening.sql](supabase/007_low_severity_hardening.sql) — Normalizes emails & adds `CHECK` constraints, enforces admin self-lockout protection in RLS, adds server-side product audit trigger, splits `anon`/`authenticated` `SELECT` policies, and revokes `anon` execute on `jyos.is_allowed_user()`
+   - [supabase/008_revoke_anon_review_insert.sql](supabase/008_revoke_anon_review_insert.sql) — Revokes direct `anon`/`authenticated` `INSERT` on `jyos.reviews` (run **after** deploying and testing `POST /api/reviews` with Turnstile)
 
 ## Local Development
 
@@ -57,6 +58,10 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - **Environment variables** (in Cloudflare → Settings → Builds → Variables and secrets):
   - `VITE_SUPABASE_URL` = `https://adbnvshgcasjxgobxabb.supabase.co`
   - `VITE_SUPABASE_PUBLISHABLE_KEY` = your full `sb_publishable_...` key
+  - `VITE_TURNSTILE_SITE_KEY` = your Cloudflare Turnstile site key
+- **Worker runtime secrets** (in Cloudflare → Settings → Variables and secrets, as **Secrets**):
+  - `TURNSTILE_SECRET` = your Cloudflare Turnstile secret key
+  - `SUPABASE_SECRET_KEY` = your Supabase `sb_secret_...` key (server-side only; never commit or put in `.env`)
 
 ## Project Structure
 - `supabase/001_jyos_schema.sql` — Complete fresh-install schema (`jyos.allowed_users`, `jyos.products`, `jyos.reviews`, helpers, RLS, seed data)
@@ -66,7 +71,9 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - `supabase/005_review_premoderation.sql` — Migration requiring pre-moderation on public reviews
 - `supabase/006_security_hardening.sql` — Migration hardening RLS email confirmation, `anon` column grants on `jyos.products`, and safe image URL checks
 - `supabase/007_low_severity_hardening.sql` — Migration adding `CHECK` constraints, self-lockout RLS, server-side product audit trigger, split `anon`/`authenticated` policies, and revoking `anon` execute on `jyos.is_allowed_user()`
-- `public/_headers` — HTTP security headers and Content Security Policy for Cloudflare static assets
+- `supabase/008_revoke_anon_review_insert.sql` — Final migration revoking direct public review inserts once Worker endpoint is verified
+- `worker/index.js` — Cloudflare Worker handling `POST /api/reviews` (rate limit, Turnstile Siteverify, server-side Supabase insert) and serving static assets via `env.ASSETS`
+- `public/_headers` — HTTP security headers and Content Security Policy (allowing `challenges.cloudflare.com`) for Cloudflare static assets
 - `src/lib/supabase.js` — Supabase client (`jyosDb = supabase.schema('jyos')`)
 - `src/hooks/useAuth.js` — Google OAuth SSO + DB-backed `jyos.allowed_users` check and role loading
 - `src/hooks/useCatalog.js` — Live `jyos.products` reader/writer (add, edit, soft-delete/reinstate) with fallback

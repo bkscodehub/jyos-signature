@@ -62,32 +62,36 @@ export function useReviews(authKey = 'anon') {
   }, [reloadReviews, authKey]);
 
   const submitReview = useCallback(
-    async ({ productId, authorName, location, rating, comment }) => {
-      if (!jyosDb) {
+    async ({ productId, authorName, location, rating, comment, turnstileToken }) => {
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId,
+            authorName: (authorName || '').trim(),
+            location: (location || '').trim(),
+            rating: Math.min(5, Math.max(1, Math.round(Number(rating) || 0))),
+            comment: (comment || '').trim(),
+            'cf-turnstile-response': turnstileToken || '',
+          }),
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          return {
+            error: new Error(
+              payload.error || 'Could not save your review right now. Please try again later.'
+            ),
+          };
+        }
+
+        return { data: payload, error: null };
+      } catch {
         return {
-          error: new Error(
-            'Supabase is not configured. Check your environment variables.'
-          ),
+          error: new Error('Network error while submitting your review. Please try again.'),
         };
       }
-
-      const payload = {
-        product_id: productId,
-        author_name: (authorName || '').trim() || null,
-        location: (location || '').trim(),
-        rating: Math.min(5, Math.max(1, Math.round(Number(rating) || 5))),
-        comment: (comment || '').trim(),
-        is_approved: false,
-      };
-
-      // Omit .select() so anonymous inserts succeed when SELECT RLS requires is_approved = true
-      const { error } = await jyosDb.from('reviews').insert(payload);
-
-      if (error) {
-        return { error };
-      }
-
-      return { data: null, error: null };
     },
     []
   );

@@ -3118,3 +3118,18 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Turnstile Verification Widget ---------- */
+.turnstile-wrap {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.turnstile-error {
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--terracotta-dark);
+}
