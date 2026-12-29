@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  buildWhatsAppUrl,
-  FREE_SHIPPING_THRESHOLD,
-} from '../data/soaps';
+import { buildWhatsAppUrl } from '../data/soaps';
 
 export function BagDrawer({
   isOpen,
@@ -45,11 +42,7 @@ export function BagDrawer({
   const subtotal = entries.reduce((sum, { soap, qty }) => sum + soap.price * qty, 0);
 
   const shippingText =
-    subtotal === 0
-      ? `Free shipping on orders above ₹${FREE_SHIPPING_THRESHOLD}`
-      : subtotal < FREE_SHIPPING_THRESHOLD
-        ? `Add ₹${FREE_SHIPPING_THRESHOLD - subtotal} more to unlock free shipping!`
-        : 'Yay! Your order qualifies for free shipping.';
+    'Courier delivery charges apply separately for all shipped orders · Custom soaps available on request';
 
   const buildMessage = () => {
     if (entries.length === 0) {
@@ -62,9 +55,7 @@ export function BagDrawer({
     });
     lines.push('');
     lines.push(
-      `Estimated Total: ₹${subtotal}${
-        subtotal >= FREE_SHIPPING_THRESHOLD ? ' (Free shipping eligible)' : ''
-      }`
+      `Estimated Subtotal: ₹${subtotal} (+ courier delivery charges if shipped)`
     );
 
     const name = customerName.trim();

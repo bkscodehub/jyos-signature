@@ -46,118 +46,118 @@ create table if not exists jyos.products (
   updated_by text
 );
 
--- Seed initial 6 cold-process soaps
+-- Seed initial 12 catalogue products (9 cold-process soaps, 2 lip balms, 1 hair oil)
 insert into jyos.products (
-  id, name, short_tag, categories, skin_type, price, weight, cure_time, aroma,
-  image, summary, why_love, ingredients, stock_status, batch_ready_label, sort_order
+  id, product_type, name, short_tag, categories, skin_type, price, weight, cure_time, aroma,
+  image, summary, why_love, ingredients, stock_status, batch_ready_label, is_active, deleted_at, sort_order
 ) values
   (
-    'turmeric',
-    'Turmeric, Saffron & Honey',
-    'Brightening & Glow',
-    array['glow', 'everyday'],
-    'Normal, Dull & Uneven Skin',
-    260,
-    '100g hand-cut bar',
-    '5 weeks air-cured',
-    'Warm honey & subtle earthy spice',
-    '/images/turmeric.jpg',
-    'A golden brightening bar infused with wild kasturi turmeric, Kashmiri saffron threads, and raw forest honey.',
-    'Gently lifts dullness and leaves skin naturally radiant while raw honey locks in soft, bouncy moisture without any artificial dyes.',
-    array['Cold-Pressed Coconut Oil','Extra Virgin Olive Oil','Unrefined Shea Butter','Castor Oil','Kasturi Turmeric','Saffron Strands','Raw Honey','Sweet Orange Essential Oil'],
-    'in_stock',
-    'Ready now',
-    1
+    'multani-mitti', 'soap', 'Multani Mitti', 'Oil Control & Cool',
+    array['oily-blemish', 'cooling'], 'Oily & Combination Skin', 120,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Clean earthy clay', '/images/multani-mitti.jpg',
+    'Traditional Fuller''s earth clay gently absorbs excess oil and leaves skin fresh, smooth, and matte.',
+    'A classic cooling cold-process bar that lifts everyday dust and excess sebum without harsh chemical cleansers.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Multani Mitti Clay'],
+    'in_stock', 'Ready now', true, null, 1
   ),
   (
-    'neem',
-    'Neem, Tulsi & Tea Tree',
-    'Clarifying Herbal',
-    array['oily-blemish', 'cooling'],
-    'Oily & Blemish-Prone Skin',
-    230,
-    '100g hand-cut bar',
-    '6 weeks air-cured',
-    'Crisp garden neem & fresh tulsi',
-    '/images/neem.jpg',
-    'Traditional antibacterial neem and sacred tulsi leaf paired with pure tea tree essential oil for clean, calm skin.',
-    'Balances excess oil and calms angry bumps gently—without the harsh stripping feeling of chemical anti-acne cleansers.',
-    array['Cold-Pressed Coconut Oil','Olive Oil','Neem Oil','Fresh Neem Leaf Infusion','Tulsi Leaf Powder','French Green Clay','Pure Tea Tree Essential Oil'],
-    'in_stock',
-    'Ready now',
-    2
+    'manjistha', 'soap', 'Manjistha', 'Natural Radiance',
+    array['glow', 'everyday'], 'Dull & Uneven Skin', 140,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Subtle warm herbal root', '/images/manjistha.jpg',
+    'Infused with Ayurvedic manjistha root to gently clarify tone and restore a calm, healthy glow.',
+    'Rich in traditional skin-loving botanicals that soothe blemishes and promote even-looking skin naturally.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Unrefined Shea Butter','Castor Oil','Manjistha Root Powder'],
+    'in_stock', 'Ready now', true, null, 2
   ),
   (
-    'lavender',
-    'Lavender & Colloidal Oatmeal',
-    'Ultra-Gentle Calm',
-    array['dry-sensitive', 'everyday'],
-    'Dry, Tight & Sensitive Skin',
-    250,
-    '100g hand-cut bar',
-    '5 weeks air-cured',
-    'Soft floral lavender & warm oats',
-    '/images/lavender.jpg',
-    'Silky finely ground oats suspended in creamy shea butter with calming lavender essential oil.',
-    'Creates a soothing milky lather that comforts dry, flaky, or easily irritated skin—ideal for relaxing evening showers.',
-    array['Unrefined Shea Butter','Sweet Almond Oil','Olive Oil','Cold-Pressed Coconut Oil','Colloidal Oatmeal','Natural Purple Clay','Pure Lavender Essential Oil'],
-    'in_stock',
-    'Ready now',
-    3
+    'avarampoo', 'soap', 'Avarampoo', 'Herbal Skin Glow',
+    array['glow', 'dry-sensitive'], 'Normal, Dry & Sensitive Skin', 130,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Soft sunlit floral-herbal', '/images/avarampoo.jpg',
+    'Crafted with heirloom avarampoo petals treasured for soothing, brightening, and cooling tired skin.',
+    'Leaves skin velvety soft and comfortably hydrated—gentle enough for everyday use across the whole family.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Shea Butter','Castor Oil','Dried Avarampoo Petals'],
+    'in_stock', 'Ready now', true, null, 3
   ),
   (
-    'sandalwood',
-    'Sandalwood, Rose & Clay',
-    'Velvet Glow',
-    array['glow', 'dry-sensitive'],
-    'Normal to Dry & Delicate Skin',
-    270,
-    '100g hand-cut bar',
-    '6 weeks air-cured',
-    'Woody sandalwood & fresh rose petals',
-    '/images/sandalwood.jpg',
-    'Heirloom sandalwood and sun-dried rose petals swirled with gentle pink kaolin clay for velvety smooth skin.',
-    'A timeless spa-like bar that softly polishes and calms redness while leaving a whisper of peaceful woody-floral aroma.',
-    array['Olive Oil','Cold-Pressed Coconut Oil','Shea & Cocoa Butter','Sandalwood Powder','Dried Rose Petal Infusion','Pink Kaolin Clay','Rose Geranium Essential Oil'],
-    'in_stock',
-    'Ready now',
-    4
+    'kuppaimeni', 'soap', 'Kuppaimeni', 'Soothing Herbal',
+    array['oily-blemish', 'dry-sensitive'], 'Sensitive & Blemish-Prone Skin', 130,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Fresh garden leaf', '/images/kuppaimeni.jpg',
+    'Traditional South Indian kuppaimeni leaf infused slowly to comfort irritated, blemish-prone skin.',
+    'Known for gentle clarifying care that calms redness and keeps skin feeling clean and balanced.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Kuppaimeni Leaf Powder'],
+    'in_stock', 'Ready now', true, null, 4
   ),
   (
-    'aloe',
-    'Aloe Vera & Cucumber',
-    'Daily Hydration',
-    array['everyday', 'dry-sensitive', 'cooling'],
-    'All Skin Types & Sensitive',
-    220,
-    '100g hand-cut bar',
-    '4–5 weeks air-cured',
-    'Fresh dew & cooling green cucumber',
-    '/images/aloe.svg',
-    'Fresh home-scooped aloe gel and cool cucumber juice blended into a light, hydrating everyday family bar.',
-    'Perfect for hot mornings and sun-kissed skin. Leaves zero residue—just clean, refreshed, comfortable hydration for the whole family.',
-    array['Fresh Aloe Vera Gel','Cucumber Juice','Olive Oil','Cold-Pressed Coconut Oil','Castor Oil','White Kaolin Clay','Gentle Spearmint Essential Oil'],
-    'in_stock',
-    'Ready now',
-    5
+    'vettiver', 'soap', 'Vettiver', 'Cooling & Grounding',
+    array['cooling', 'everyday'], 'All Skin Types', 130,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Earthy cooling vetiver root', '/images/vettiver.jpg',
+    'Slow-cured with cooling vettiver roots for a crisp, refreshing bath ideal for warm weather.',
+    'Naturally deodorizing and wonderfully soothing after sunny days, leaving a whisper of peaceful woody aroma.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Vettiver Root Infusion'],
+    'in_stock', 'Ready now', true, null, 5
   ),
   (
-    'charcoal',
-    'Activated Charcoal & Peppermint',
-    'Cooling Detox',
-    array['cooling', 'oily-blemish'],
-    'Oily, Combination & Congested Skin',
-    240,
-    '100g hand-cut bar',
-    '6 weeks air-cured',
-    'Brisk cooling peppermint leaf',
-    '/images/charcoal.svg',
-    'Fine coconut-shell activated charcoal marbled with creamy plant oils and a refreshing splash of peppermint.',
-    'Draws out everyday dust, sweat, and urban buildup from pores while giving a crisp, invigorating tingle after workouts or long commutes.',
-    array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Activated Coconut Charcoal','Pure Peppermint Essential Oil'],
-    'in_stock',
-    'Ready now',
-    6
+    'sandalwood', 'soap', 'Sandalwood', 'Velvet Glow',
+    array['glow', 'dry-sensitive'], 'Normal to Dry & Delicate Skin', 140,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Warm classic sandalwood', '/images/sandalwood.jpg',
+    'Heirloom sandalwood blended into creamy plant oils for smooth, calm, and softly fragrant skin.',
+    'A timeless cold-process bar that gently polishes and soothes dryness with a serene woody finish.',
+    array['Olive Oil','Cold-Pressed Coconut Oil','Shea Butter','Castor Oil','Sandalwood Powder'],
+    'in_stock', 'Ready now', true, null, 6
+  ),
+  (
+    'turmeric', 'soap', 'Turmeric', 'Brightening Care',
+    array['glow', 'everyday'], 'Normal, Dull & Uneven Skin', 130,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Warm earthy turmeric', '/images/turmeric.jpg',
+    'A golden brightening bar made with natural herbal turmeric and gentle cold-pressed oils.',
+    'Lifts everyday dullness and leaves skin naturally radiant without artificial colors or harsh detergents.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Unrefined Shea Butter','Castor Oil','Herbal Turmeric Powder'],
+    'in_stock', 'Ready now', true, null, 7
+  ),
+  (
+    'neem', 'soap', 'Neem', 'Clarifying Herbal',
+    array['oily-blemish', 'cooling'], 'Oily & Blemish-Prone Skin', 120,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Crisp garden neem', '/images/neem.jpg',
+    'Traditional antibacterial neem leaf and oil crafted into a gentle, everyday purifying bar.',
+    'Balances excess oil and calms breakouts softly—without the stripping feeling of chemical cleansers.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Neem Oil','Neem Leaf Powder'],
+    'in_stock', 'Ready now', true, null, 8
+  ),
+  (
+    'nutmeg', 'soap', 'Nutmeg', 'Warm Glow & Clarity',
+    array['glow', 'oily-blemish'], 'Combination & Blemish-Prone Skin', 140,
+    '90–100g molded bar', '4–6 weeks air-cured', 'Cozy gentle nutmeg spice', '/images/craft.jpg',
+    'Fine nutmeg blended into moisturizing plant oils to gently refine texture and brighten marks.',
+    'A comforting small-batch bar valued for supporting clearer, smoother-looking skin over time.',
+    array['Cold-Pressed Coconut Oil','Olive Oil','Shea Butter','Castor Oil','Fine Nutmeg Powder'],
+    'in_stock', 'Ready now', true, null, 9
+  ),
+  (
+    'choco-lip-balm', 'lip_balm', 'Choco Lip Balm', 'Rich Moisture',
+    array['dry-sensitive', 'everyday'], 'Dry & Chapped Lips', 80,
+    '8g', 'Freshly poured', 'Natural warm cocoa', '/images/choco-lip-balm.jpg',
+    'Nourishing chocolate-butter lip balm crafted in small batches to keep lips soft and supple.',
+    'Locks in lasting natural hydration with zero mineral oil, parabens, or artificial flavors.',
+    array['Cocoa Butter','Shea Butter','Sweet Almond Oil','Beeswax'],
+    'in_stock', 'Ready now', true, null, 10
+  ),
+  (
+    'pink-lip-balm', 'lip_balm', 'Pink Lip Balm', 'Soft Tinted Care',
+    array['dry-sensitive', 'glow'], 'Dry & Dull Lips', 80,
+    '8g', 'Freshly poured', 'Delicate soft botanical', '/images/hero.jpg',
+    'A gentle moisturizing lip balm offering a soft natural rosy feel for everyday wear.',
+    'Deeply conditions dry lips while adding a subtle healthy tint without synthetic dyes.',
+    array['Shea Butter','Cocoa Butter','Sweet Almond Oil','Beeswax','Natural Botanical Tint'],
+    'in_stock', 'Ready now', true, null, 11
+  ),
+  (
+    'magnetised-hair-oil', 'hair_oil', 'Magnetised Hair Oil', 'Nourishing Herbal Oil',
+    array['everyday', 'cooling'], 'All Hair & Scalp Types', 199,
+    '100ml', 'Slow herbal infusion', 'Pure herbal oil', '/images/magnetised-hair-oil.jpg',
+    'Small-batch herbal hair oil crafted to nourish the scalp and support strong, healthy hair.',
+    'Lightweight yet deeply conditioning for regular pre-wash oiling without mineral oil or silicones.',
+    array['Cold-Pressed Plant Oils','Aloe Vera','Fenugreek Seeds','Shoe Flower (Hibiscus)','Amla','Neem Leaves','Nigella Seeds','Rosemary','Avarampoo','Dry Rose Petals','Vettiver Roots'],
+    'in_stock', 'Ready now', true, null, 12
   )
 on conflict (id) do nothing;
 
@@ -180,11 +180,11 @@ insert into jyos.reviews (id, product_id, author_name, location, rating, comment
 values
   (
     '11111111-1111-4111-8111-111111111101',
-    'lavender',
+    'neem',
     'Ananya R.',
     'Bengaluru',
     5,
-    'My skin usually feels tight right after a bath, especially in winter. The Lavender & Oatmeal bar leaves it calm and moisturized without needing lotion immediately.',
+    'My skin feels so calm and refreshed after using the Neem bar every evening—genuinely herbal without drying me out.',
     true
   ),
   (

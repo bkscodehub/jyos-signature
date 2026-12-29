@@ -44,7 +44,7 @@ export default function App() {
   const [bag, setBag] = useState(loadInitialBag);
   const [activeTypeFilter, setActiveTypeFilter] = useState('all');
   const [activeFilter, setActiveFilter] = useState('all');
-  const [activeSkinMatch, setActiveSkinMatch] = useState('lavender');
+  const [activeSkinMatch, setActiveSkinMatch] = useState('sandalwood');
   const [selectedSoapId, setSelectedSoapId] = useState(null);
   const [modalTab, setModalTab] = useState('details');
   const [reviewPreselectId, setReviewPreselectId] = useState('');
