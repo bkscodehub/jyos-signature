@@ -35,6 +35,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
    - [supabase/006_security_hardening.sql](supabase/006_security_hardening.sql) — Adds `jyos.is_email_confirmed()` check to RLS helpers, restricts `anon` `SELECT` columns on `jyos.products` (hiding `updated_by`), and adds `products_image_safe_url` check constraint
    - [supabase/007_low_severity_hardening.sql](supabase/007_low_severity_hardening.sql) — Normalizes emails & adds `CHECK` constraints, enforces admin self-lockout protection in RLS, adds server-side product audit trigger, splits `anon`/`authenticated` `SELECT` policies, and revokes `anon` execute on `jyos.is_allowed_user()`
    - [supabase/008_revoke_anon_review_insert.sql](supabase/008_revoke_anon_review_insert.sql) — Grants `service_role` access on `jyos` / `jyos.reviews` and revokes direct `anon`/`authenticated` `INSERT` on `jyos.reviews` (run **after** deploying and testing `POST /api/reviews` with Turnstile)
+   - [supabase/009_real_product_catalog.sql](supabase/009_real_product_catalog.sql) — Upserts the real 12-item catalogue (9 cold-process soaps ₹120–₹140, 2 lip balms ₹80, 1 hair oil ₹199) and soft-deletes old placeholder products
 
 ## Local Development
 
@@ -72,6 +73,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - `supabase/006_security_hardening.sql` — Migration hardening RLS email confirmation, `anon` column grants on `jyos.products`, and safe image URL checks
 - `supabase/007_low_severity_hardening.sql` — Migration adding `CHECK` constraints, self-lockout RLS, server-side product audit trigger, split `anon`/`authenticated` policies, and revoking `anon` execute on `jyos.is_allowed_user()`
 - `supabase/008_revoke_anon_review_insert.sql` — Final migration revoking direct public review inserts once Worker endpoint is verified
+- `supabase/009_real_product_catalog.sql` — Migration loading the real 12-item product catalogue (Melt & Pour soaps excluded for now)
 - `worker/index.js` — Cloudflare Worker handling `POST /api/reviews` (rate limit, Turnstile Siteverify, server-side Supabase insert) and serving static assets via `env.ASSETS`
 - `public/_headers` — HTTP security headers and Content Security Policy (allowing `challenges.cloudflare.com`) for Cloudflare static assets
 - `src/lib/supabase.js` — Supabase client (`jyosDb = supabase.schema('jyos')`)

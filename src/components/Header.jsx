@@ -96,7 +96,7 @@ export function Header({
           </div>
 
           <span className="top-announcement-text">
-            Handcrafted in small batches &middot; Cured 4&ndash;6 weeks &middot; Free shipping on orders above ₹999
+            Handcrafted in small batches &middot; Cured 4&ndash;6 weeks &middot; Courier delivery charges extra
           </span>
         </div>
       </div>
