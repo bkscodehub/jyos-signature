@@ -34,7 +34,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
    - [supabase/005_review_premoderation.sql](supabase/005_review_premoderation.sql) — Requires admin pre-moderation for public reviews (`is_approved = false`)
    - [supabase/006_security_hardening.sql](supabase/006_security_hardening.sql) — Adds `jyos.is_email_confirmed()` check to RLS helpers, restricts `anon` `SELECT` columns on `jyos.products` (hiding `updated_by`), and adds `products_image_safe_url` check constraint
    - [supabase/007_low_severity_hardening.sql](supabase/007_low_severity_hardening.sql) — Normalizes emails & adds `CHECK` constraints, enforces admin self-lockout protection in RLS, adds server-side product audit trigger, splits `anon`/`authenticated` `SELECT` policies, and revokes `anon` execute on `jyos.is_allowed_user()`
-   - [supabase/008_revoke_anon_review_insert.sql](supabase/008_revoke_anon_review_insert.sql) — Revokes direct `anon`/`authenticated` `INSERT` on `jyos.reviews` (run **after** deploying and testing `POST /api/reviews` with Turnstile)
+   - [supabase/008_revoke_anon_review_insert.sql](supabase/008_revoke_anon_review_insert.sql) — Grants `service_role` access on `jyos` / `jyos.reviews` and revokes direct `anon`/`authenticated` `INSERT` on `jyos.reviews` (run **after** deploying and testing `POST /api/reviews` with Turnstile)
 
 ## Local Development
 
