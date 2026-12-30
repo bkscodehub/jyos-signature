@@ -75,6 +75,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - `supabase/008_revoke_anon_review_insert.sql` — Final migration revoking direct public review inserts once Worker endpoint is verified
 - `supabase/009_real_product_catalog.sql` — Migration loading the real 12-item product catalogue (Melt & Pour soaps excluded for now)
 - `worker/index.js` — Cloudflare Worker handling `POST /api/reviews` (rate limit, Turnstile Siteverify, server-side Supabase insert) and serving static assets via `env.ASSETS`
+- `public/images/` — Studio product photos for all 12 active catalogue items (9 cold-process soaps, 2 lip balms, and 1 herbal hair oil)
 - `public/_headers` — HTTP security headers and Content Security Policy (allowing `challenges.cloudflare.com`) for Cloudflare static assets
 - `src/lib/supabase.js` — Supabase client (`jyosDb = supabase.schema('jyos')`)
 - `src/hooks/useAuth.js` — Google OAuth SSO + DB-backed `jyos.allowed_users` check and role loading

@@ -126,7 +126,7 @@ insert into jyos.products (
   (
     'nutmeg', 'soap', 'Nutmeg', 'Warm Glow & Clarity',
     array['glow', 'oily-blemish'], 'Combination & Blemish-Prone Skin', 140,
-    '90–100g molded bar', '4–6 weeks air-cured', 'Cozy gentle nutmeg spice', '/images/craft.jpg',
+    '90–100g molded bar', '4–6 weeks air-cured', 'Cozy gentle nutmeg spice', '/images/nutmeg.jpg',
     'Fine nutmeg blended into moisturizing plant oils to gently refine texture and brighten marks.',
     'A comforting small-batch bar valued for supporting clearer, smoother-looking skin over time.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Shea Butter','Castor Oil','Fine Nutmeg Powder'],
@@ -144,7 +144,7 @@ insert into jyos.products (
   (
     'pink-lip-balm', 'lip_balm', 'Pink Lip Balm', 'Soft Tinted Care',
     array['dry-sensitive', 'glow'], 'Dry & Dull Lips', 80,
-    '8g', 'Freshly poured', 'Delicate soft botanical', '/images/hero.jpg',
+    '8g', 'Freshly poured', 'Delicate soft botanical', '/images/pink-lip-balm.jpg',
     'A gentle moisturizing lip balm offering a soft natural rosy feel for everyday wear.',
     'Deeply conditions dry lips while adding a subtle healthy tint without synthetic dyes.',
     array['Shea Butter','Cocoa Butter','Sweet Almond Oil','Beeswax','Natural Botanical Tint'],

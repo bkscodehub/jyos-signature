@@ -314,7 +314,7 @@ export const SOAPS = [
     weight: '90–100g molded bar',
     cureTime: '4–6 weeks air-cured',
     aroma: 'Cozy gentle nutmeg spice',
-    image: '/images/craft.jpg',
+    image: '/images/nutmeg.jpg',
     summary:
       'Fine nutmeg blended into moisturizing plant oils to gently refine texture and brighten marks.',
     whyLove:
@@ -364,7 +364,7 @@ export const SOAPS = [
     weight: '8g',
     cureTime: 'Freshly poured',
     aroma: 'Delicate soft botanical',
-    image: '/images/hero.jpg',
+    image: '/images/pink-lip-balm.jpg',
     summary:
       'A gentle moisturizing lip balm offering a soft natural rosy feel for everyday wear.',
     whyLove:
