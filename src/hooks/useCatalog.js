@@ -2,9 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PRODUCT_TYPES, SOAPS } from '../data/soaps';
 import { jyosDb } from '../lib/supabase';
 
-const PUBLIC_PRODUCT_COLUMNS =
+const LEGACY_PUBLIC_PRODUCT_COLUMNS =
   'id, product_type, name, short_tag, categories, skin_type, price, weight, cure_time, aroma, image, summary, why_love, ingredients, stock_status, batch_ready_label, is_active, sort_order';
+const LEGACY_ADMIN_PRODUCT_COLUMNS = `${LEGACY_PUBLIC_PRODUCT_COLUMNS}, deleted_at, updated_at, updated_by`;
+const PUBLIC_PRODUCT_COLUMNS = `${LEGACY_PUBLIC_PRODUCT_COLUMNS}, is_most_loved`;
 const ADMIN_PRODUCT_COLUMNS = `${PUBLIC_PRODUCT_COLUMNS}, deleted_at, updated_at, updated_by`;
+
+function isMissingColumnError(error) {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const msg = String(error.message || '').toLowerCase();
+  return code === '42703' || msg.includes('is_most_loved');
+}
 
 function validateImageUrl(raw) {
   const value = (raw || '').trim();
@@ -54,6 +63,7 @@ function mapProductRow(row) {
     stockStatus: row.stock_status || 'in_stock',
     batchReadyLabel: row.batch_ready_label || 'Ready now',
     isActive: row.is_active !== false,
+    isMostLoved: Boolean(row.is_most_loved),
     deletedAt: row.deleted_at || null,
     sortOrder: row.sort_order ?? 0,
     updatedAt: row.updated_at || null,
@@ -127,6 +137,18 @@ export function useCatalog(authKey = 'anon') {
       .from(activeTable)
       .select(selectColumns)
       .order('sort_order', { ascending: true });
+
+    if (error && isMissingColumnError(error)) {
+      const legacyColumns = isSignedIn
+        ? LEGACY_ADMIN_PRODUCT_COLUMNS
+        : LEGACY_PUBLIC_PRODUCT_COLUMNS;
+      const legacyRes = await jyosDb
+        .from(activeTable)
+        .select(legacyColumns)
+        .order('sort_order', { ascending: true });
+      data = legacyRes.data;
+      error = legacyRes.error;
+    }
 
     if (error && activeTable === 'products' && isMissingTableError(error)) {
       activeTable = 'soaps';
@@ -254,10 +276,14 @@ export function useCatalog(authKey = 'anon') {
       };
     }
 
+    const existingProduct = products.find((item) => item.id === id);
     const payload = {
       is_active: Boolean(nextIsActive),
       deleted_at: nextIsActive ? null : new Date().toISOString(),
     };
+    if (!nextIsActive && existingProduct?.isMostLoved) {
+      payload.is_most_loved = false;
+    }
 
     const { data, error } = await jyosDb
       .from(tableRef.current)
@@ -274,6 +300,33 @@ export function useCatalog(authKey = 'anon') {
     setProducts((prev) => prev.map((item) => (item.id === id ? updated : item)));
     setCatalogSource('supabase');
     return { data: updated, error: null };
+  }, [products]);
+
+  const setMostLovedProduct = useCallback(async (productId) => {
+    if (!jyosDb) {
+      return {
+        error: new Error(
+          'Supabase is not configured. Check your environment variables.'
+        ),
+      };
+    }
+
+    const { error } = await jyosDb.rpc('set_most_loved_product', {
+      target_product_id: productId,
+    });
+
+    if (error) {
+      return { error };
+    }
+
+    setProducts((prev) =>
+      prev.map((item) => ({
+        ...item,
+        isMostLoved: item.id === productId,
+      }))
+    );
+    setCatalogSource('supabase');
+    return { error: null };
   }, []);
 
   const activeProducts = useMemo(
@@ -292,5 +345,6 @@ export function useCatalog(authKey = 'anon') {
     addProduct,
     updateProduct,
     setProductActive,
+    setMostLovedProduct,
   };
 }

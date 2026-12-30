@@ -60,6 +60,7 @@ export function AdminPanel({
   onAddProduct,
   onUpdateProduct,
   onSetProductActive,
+  onSetMostLoved,
   onReloadCatalog,
   onNotify,
 }) {
@@ -73,6 +74,7 @@ export function AdminPanel({
   const [typeFilter, setTypeFilter] = useState('all');
   const [saving, setSaving] = useState(false);
   const [togglingId, setTogglingId] = useState(null);
+  const [savingMostLoved, setSavingMostLoved] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -102,6 +104,20 @@ export function AdminPanel({
     const hidden = products.length - active;
     return { all: products.length, active, hidden };
   }, [products]);
+
+  const activeProducts = useMemo(
+    () => products.filter((p) => p.isActive !== false),
+    [products]
+  );
+
+  const currentMostLoved = useMemo(
+    () =>
+      activeProducts.find((p) => p.isMostLoved) ||
+      activeProducts.find((p) => p.id === 'multani-mitti') ||
+      activeProducts[0] ||
+      null,
+    [activeProducts]
+  );
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
@@ -237,6 +253,26 @@ export function AdminPanel({
     }
   };
 
+  const handleMostLovedChange = async (nextId) => {
+    if (!nextId || !onSetMostLoved || nextId === currentMostLoved?.id) return;
+    const targetProduct = activeProducts.find((p) => p.id === nextId);
+    setSavingMostLoved(true);
+    const { error } = await onSetMostLoved(nextId);
+    setSavingMostLoved(false);
+
+    if (error) {
+      onNotify?.(
+        error.message ||
+          'Could not update the Most Loved product. Please try again.'
+      );
+      return;
+    }
+
+    onNotify?.(
+      `Set ${targetProduct?.name || 'selected product'} as Most Loved.`
+    );
+  };
+
   const isLive = catalogSource === 'supabase';
 
   return (
@@ -347,20 +383,37 @@ export function AdminPanel({
                 </button>
               </div>
 
-              <label className="admin-type-filter">
-                <span>Type</span>
-                <select
-                  value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value)}
-                >
-                  <option value="all">All Types</option>
-                  {Object.entries(PRODUCT_TYPES).map(([value, meta]) => (
-                    <option key={value} value={value}>
-                      {meta.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="admin-toolbar-filters">
+                <label className="admin-type-filter">
+                  <span>Most Loved (Hero)</span>
+                  <select
+                    value={currentMostLoved?.id || ''}
+                    disabled={!isLive || savingMostLoved || activeProducts.length === 0}
+                    onChange={(e) => handleMostLovedChange(e.target.value)}
+                  >
+                    {activeProducts.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="admin-type-filter">
+                  <span>Type</span>
+                  <select
+                    value={typeFilter}
+                    onChange={(e) => setTypeFilter(e.target.value)}
+                  >
+                    <option value="all">All Types</option>
+                    {Object.entries(PRODUCT_TYPES).map(([value, meta]) => (
+                      <option key={value} value={value}>
+                        {meta.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
 
             <div className="admin-table-wrap">
@@ -407,6 +460,11 @@ export function AdminPanel({
                               <div>
                                 <div className="admin-prod-name">
                                   {product.name}
+                                  {currentMostLoved?.id === product.id && (
+                                    <span className="admin-most-loved-badge">
+                                      &#9733; Most Loved
+                                    </span>
+                                  )}
                                   {!isActive && (
                                     <span className="admin-hidden-badge">Hidden</span>
                                   )}

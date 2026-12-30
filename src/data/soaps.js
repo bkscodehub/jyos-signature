@@ -105,6 +105,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: true,
     deletedAt: null,
   },
   {
@@ -133,6 +134,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -161,6 +163,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -189,6 +192,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -217,6 +221,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -245,6 +250,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -273,6 +279,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -301,6 +308,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -329,6 +337,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -351,6 +360,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -379,6 +389,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
   {
@@ -390,13 +401,13 @@ export const SOAPS = [
     skinType: 'All Hair & Scalp Types',
     price: 199,
     weight: '100ml',
-    cureTime: 'Slow herbal infusion',
+    cureTime: 'Slow herbal infusion · 4–5 days magnetised',
     aroma: 'Pure herbal oil',
     image: '/images/magnetised-hair-oil.jpg',
     summary:
-      'Small-batch herbal hair oil crafted to nourish the scalp and support strong, healthy hair.',
+      'Small-batch herbal hair oil infused with 10 botanicals and placed between strong magnets for 4–5 days to support deeper scalp absorption, circulation, and stronger roots.',
     whyLove:
-      'Lightweight yet deeply conditioning for regular pre-wash oiling without mineral oil or silicones.',
+      'After slow herbal infusion, each bottle is placed between strong magnets for 4–5 days—a traditional magnetising step believed to energise the oil, enhance scalp micro-circulation, improve nutrient absorption into hair follicles, and promote thicker, healthier-looking hair without mineral oil or silicones.',
     ingredients: [
       'Cold-Pressed Plant Oils',
       'Aloe Vera',
@@ -413,6 +424,7 @@ export const SOAPS = [
     stockStatus: 'in_stock',
     batchReadyLabel: 'Ready now',
     isActive: true,
+    isMostLoved: false,
     deletedAt: null,
   },
 ];

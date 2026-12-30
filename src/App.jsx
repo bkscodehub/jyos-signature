@@ -80,6 +80,7 @@ export default function App() {
     addProduct,
     updateProduct,
     setProductActive,
+    setMostLovedProduct,
   } = useCatalog(user?.id || 'anon');
   const {
     reviews,
@@ -199,7 +200,10 @@ export default function App() {
   };
 
   const featuredSoap =
-    activeProducts.find((s) => s.id === 'turmeric') || activeProducts[0] || null;
+    activeProducts.find((p) => p.isMostLoved) ||
+    activeProducts.find((p) => p.id === 'multani-mitti') ||
+    activeProducts[0] ||
+    null;
   const matchedSoap =
     activeProducts.find((s) => s.id === activeSkinMatch) ||
     activeProducts.find((s) => s.productType === 'soap') ||
@@ -325,11 +329,18 @@ export default function App() {
                 />
               </div>
               {featuredSoap && (
-                <div className="hero-floating-card">
+                <button
+                  type="button"
+                  className="hero-floating-card"
+                  onClick={() => openProductModal(featuredSoap.id, 'details')}
+                  aria-label={`View details for Most Loved product ${featuredSoap.name}`}
+                >
                   <span className="floating-kicker">Most Loved</span>
                   <strong>{featuredSoap.name}</strong>
-                  <span>Gentle brightening bar &middot; ₹{featuredSoap.price}</span>
-                </div>
+                  <span>
+                    {featuredSoap.shortTag || featuredSoap.skinType} &middot; ₹{featuredSoap.price}
+                  </span>
+                </button>
               )}
             </div>
           </div>
@@ -882,6 +893,7 @@ export default function App() {
         onAddProduct={addProduct}
         onUpdateProduct={updateProduct}
         onSetProductActive={setProductActive}
+        onSetMostLoved={setMostLovedProduct}
         onReloadCatalog={reloadCatalog}
         onNotify={showToast}
       />
