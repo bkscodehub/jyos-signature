@@ -12,7 +12,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
   - `created_at` is stored in Postgres for ordering/auditing only and is never shown in the UI.
   - Product cards show clickable average star ratings linked directly to each product's reviews tab.
 - **Role-Based Family & Admin Panels (Google OAuth SSO):**
-  - **Manage Products (`family` + `admin`):** Table view with visibility/type filters, **+ Add Product / Edit Product** form, soft-delete (**Hide**) / **Reinstate**, and a configurable **Most Loved (Hero)** product selector.
+  - **Manage Products (`family` + `admin`):** Table view with visibility/type filters, **+ Add Product / Edit Product** form, soft-delete (**Hide**) / **Reinstate**, and a configurable **Most Loved (Hero)** product selector (updates both the hero photo and floating card).
   - **Manage Reviews (`family` + `admin`):** Hide/restore reviews softly or permanently delete them with two-click confirmation.
   - **Manage Team (`admin` only):** Add/remove authorized Google emails and switch roles (`family` / `admin`) with self-lockout protection.
 - **Typography & Responsive Design:** Subsetted `Noto Sans` Rupee (`₹`) glyph fallback for clean straight-leg rendering, plus polished tablet and smartphone layouts (including hamburger nav at `860px` and `100dvh`/`94dvh` drawers & modals).

@@ -324,8 +324,12 @@ export default function App() {
             <div className="hero-visual">
               <div className="hero-img-frame">
                 <img
-                  src="/images/hero.jpg"
-                  alt="Assorted cold-process handmade herbal soaps by Jyo's Signature on unbleached linen with neem leaves, turmeric, dried rose petals, and lavender"
+                  src={featuredSoap?.image || '/images/hero.jpg'}
+                  alt={
+                    featuredSoap
+                      ? `${featuredSoap.name} — Jyo's Signature`
+                      : "Assorted cold-process handmade herbal soaps by Jyo's Signature"
+                  }
                 />
               </div>
               {featuredSoap && (
