@@ -40,16 +40,21 @@ create table if not exists jyos.products (
     check (stock_status in ('in_stock', 'low_stock', 'curing', 'sold_out')),
   batch_ready_label text not null default 'Ready now' check (char_length(batch_ready_label) <= 80),
   is_active boolean not null default true,
+  is_most_loved boolean not null default false,
   deleted_at timestamptz,
   sort_order integer not null default 0,
   updated_at timestamptz not null default now(),
   updated_by text
 );
 
+create unique index if not exists idx_products_single_most_loved
+  on jyos.products (is_most_loved)
+  where is_most_loved = true;
+
 -- Seed initial 12 catalogue products (9 cold-process soaps, 2 lip balms, 1 hair oil)
 insert into jyos.products (
   id, product_type, name, short_tag, categories, skin_type, price, weight, cure_time, aroma,
-  image, summary, why_love, ingredients, stock_status, batch_ready_label, is_active, deleted_at, sort_order
+  image, summary, why_love, ingredients, stock_status, batch_ready_label, is_active, is_most_loved, deleted_at, sort_order
 ) values
   (
     'multani-mitti', 'soap', 'Multani Mitti', 'Oil Control & Cool',
@@ -58,7 +63,7 @@ insert into jyos.products (
     'Traditional Fuller''s earth clay gently absorbs excess oil and leaves skin fresh, smooth, and matte.',
     'A classic cooling cold-process bar that lifts everyday dust and excess sebum without harsh chemical cleansers.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Multani Mitti Clay'],
-    'in_stock', 'Ready now', true, null, 1
+    'in_stock', 'Ready now', true, true, null, 1
   ),
   (
     'manjistha', 'soap', 'Manjistha', 'Natural Radiance',
@@ -67,7 +72,7 @@ insert into jyos.products (
     'Infused with Ayurvedic manjistha root to gently clarify tone and restore a calm, healthy glow.',
     'Rich in traditional skin-loving botanicals that soothe blemishes and promote even-looking skin naturally.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Unrefined Shea Butter','Castor Oil','Manjistha Root Powder'],
-    'in_stock', 'Ready now', true, null, 2
+    'in_stock', 'Ready now', true, false, null, 2
   ),
   (
     'avarampoo', 'soap', 'Avarampoo', 'Herbal Skin Glow',
@@ -76,7 +81,7 @@ insert into jyos.products (
     'Crafted with heirloom avarampoo petals treasured for soothing, brightening, and cooling tired skin.',
     'Leaves skin velvety soft and comfortably hydrated—gentle enough for everyday use across the whole family.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Shea Butter','Castor Oil','Dried Avarampoo Petals'],
-    'in_stock', 'Ready now', true, null, 3
+    'in_stock', 'Ready now', true, false, null, 3
   ),
   (
     'kuppaimeni', 'soap', 'Kuppaimeni', 'Soothing Herbal',
@@ -85,7 +90,7 @@ insert into jyos.products (
     'Traditional South Indian kuppaimeni leaf infused slowly to comfort irritated, blemish-prone skin.',
     'Known for gentle clarifying care that calms redness and keeps skin feeling clean and balanced.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Kuppaimeni Leaf Powder'],
-    'in_stock', 'Ready now', true, null, 4
+    'in_stock', 'Ready now', true, false, null, 4
   ),
   (
     'vettiver', 'soap', 'Vettiver', 'Cooling & Grounding',
@@ -94,7 +99,7 @@ insert into jyos.products (
     'Slow-cured with cooling vettiver roots for a crisp, refreshing bath ideal for warm weather.',
     'Naturally deodorizing and wonderfully soothing after sunny days, leaving a whisper of peaceful woody aroma.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Shea Butter','Vettiver Root Infusion'],
-    'in_stock', 'Ready now', true, null, 5
+    'in_stock', 'Ready now', true, false, null, 5
   ),
   (
     'sandalwood', 'soap', 'Sandalwood', 'Velvet Glow',
@@ -103,7 +108,7 @@ insert into jyos.products (
     'Heirloom sandalwood blended into creamy plant oils for smooth, calm, and softly fragrant skin.',
     'A timeless cold-process bar that gently polishes and soothes dryness with a serene woody finish.',
     array['Olive Oil','Cold-Pressed Coconut Oil','Shea Butter','Castor Oil','Sandalwood Powder'],
-    'in_stock', 'Ready now', true, null, 6
+    'in_stock', 'Ready now', true, false, null, 6
   ),
   (
     'turmeric', 'soap', 'Turmeric', 'Brightening Care',
@@ -112,7 +117,7 @@ insert into jyos.products (
     'A golden brightening bar made with natural herbal turmeric and gentle cold-pressed oils.',
     'Lifts everyday dullness and leaves skin naturally radiant without artificial colors or harsh detergents.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Unrefined Shea Butter','Castor Oil','Herbal Turmeric Powder'],
-    'in_stock', 'Ready now', true, null, 7
+    'in_stock', 'Ready now', true, false, null, 7
   ),
   (
     'neem', 'soap', 'Neem', 'Clarifying Herbal',
@@ -121,16 +126,16 @@ insert into jyos.products (
     'Traditional antibacterial neem leaf and oil crafted into a gentle, everyday purifying bar.',
     'Balances excess oil and calms breakouts softly—without the stripping feeling of chemical cleansers.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Castor Oil','Neem Oil','Neem Leaf Powder'],
-    'in_stock', 'Ready now', true, null, 8
+    'in_stock', 'Ready now', true, false, null, 8
   ),
   (
     'nutmeg', 'soap', 'Nutmeg', 'Warm Glow & Clarity',
     array['glow', 'oily-blemish'], 'Combination & Blemish-Prone Skin', 140,
-    '90–100g molded bar', '4–6 weeks air-cured', 'Cozy gentle nutmeg spice', '/images/craft.jpg',
+    '90–100g molded bar', '4–6 weeks air-cured', 'Cozy gentle nutmeg spice', '/images/nutmeg.jpg',
     'Fine nutmeg blended into moisturizing plant oils to gently refine texture and brighten marks.',
     'A comforting small-batch bar valued for supporting clearer, smoother-looking skin over time.',
     array['Cold-Pressed Coconut Oil','Olive Oil','Shea Butter','Castor Oil','Fine Nutmeg Powder'],
-    'in_stock', 'Ready now', true, null, 9
+    'in_stock', 'Ready now', true, false, null, 9
   ),
   (
     'choco-lip-balm', 'lip_balm', 'Choco Lip Balm', 'Rich Moisture',
@@ -139,25 +144,25 @@ insert into jyos.products (
     'Nourishing chocolate-butter lip balm crafted in small batches to keep lips soft and supple.',
     'Locks in lasting natural hydration with zero mineral oil, parabens, or artificial flavors.',
     array['Cocoa Butter','Shea Butter','Sweet Almond Oil','Beeswax'],
-    'in_stock', 'Ready now', true, null, 10
+    'in_stock', 'Ready now', true, false, null, 10
   ),
   (
     'pink-lip-balm', 'lip_balm', 'Pink Lip Balm', 'Soft Tinted Care',
     array['dry-sensitive', 'glow'], 'Dry & Dull Lips', 80,
-    '8g', 'Freshly poured', 'Delicate soft botanical', '/images/hero.jpg',
+    '8g', 'Freshly poured', 'Delicate soft botanical', '/images/pink-lip-balm.jpg',
     'A gentle moisturizing lip balm offering a soft natural rosy feel for everyday wear.',
     'Deeply conditions dry lips while adding a subtle healthy tint without synthetic dyes.',
     array['Shea Butter','Cocoa Butter','Sweet Almond Oil','Beeswax','Natural Botanical Tint'],
-    'in_stock', 'Ready now', true, null, 11
+    'in_stock', 'Ready now', true, false, null, 11
   ),
   (
     'magnetised-hair-oil', 'hair_oil', 'Magnetised Hair Oil', 'Nourishing Herbal Oil',
     array['everyday', 'cooling'], 'All Hair & Scalp Types', 199,
-    '100ml', 'Slow herbal infusion', 'Pure herbal oil', '/images/magnetised-hair-oil.jpg',
-    'Small-batch herbal hair oil crafted to nourish the scalp and support strong, healthy hair.',
-    'Lightweight yet deeply conditioning for regular pre-wash oiling without mineral oil or silicones.',
+    '100ml', 'Slow herbal infusion · 4–5 days magnetised', 'Pure herbal oil', '/images/magnetised-hair-oil.jpg',
+    'Small-batch herbal hair oil infused with 10 botanicals and placed between strong magnets for 4–5 days to support deeper scalp absorption, circulation, and stronger roots.',
+    'After slow herbal infusion, each bottle is placed between strong magnets for 4–5 days—a traditional magnetising step believed to energise the oil, enhance scalp micro-circulation, improve nutrient absorption into hair follicles, and promote thicker, healthier-looking hair without mineral oil or silicones.',
     array['Cold-Pressed Plant Oils','Aloe Vera','Fenugreek Seeds','Shoe Flower (Hibiscus)','Amla','Neem Leaves','Nigella Seeds','Rosemary','Avarampoo','Dry Rose Petals','Vettiver Roots'],
-    'in_stock', 'Ready now', true, null, 12
+    'in_stock', 'Ready now', true, false, null, 12
   )
 on conflict (id) do nothing;
 
@@ -253,6 +258,39 @@ as $$
       where lower(email) = lower(auth.jwt() ->> 'email')
         and role = 'admin'
     );
+$$;
+
+create or replace function jyos.set_most_loved_product(target_product_id text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not jyos.is_allowed_user() then
+    raise exception 'Not authorized to update Most Loved product'
+      using errcode = '42501';
+  end if;
+
+  if not exists (
+    select 1
+    from jyos.products
+    where id = target_product_id
+      and is_active = true
+  ) then
+    raise exception 'Product must exist and be active to be set as Most Loved'
+      using errcode = '22023';
+  end if;
+
+  update jyos.products
+  set is_most_loved = false
+  where is_most_loved = true
+    and id <> target_product_id;
+
+  update jyos.products
+  set is_most_loved = true
+  where id = target_product_id;
+end;
 $$;
 
 -- 5. Row-Level Security policies
@@ -423,6 +461,7 @@ grant select (
   stock_status,
   batch_ready_label,
   is_active,
+  is_most_loved,
   sort_order
 ) on jyos.products to anon;
 grant select, insert, update, delete on jyos.products to authenticated;
@@ -434,3 +473,5 @@ grant select, insert, update, delete on jyos.allowed_users to authenticated, ser
 grant execute on function jyos.is_email_confirmed() to authenticated;
 grant execute on function jyos.is_allowed_user() to authenticated;
 grant execute on function jyos.is_admin() to authenticated;
+revoke all on function jyos.set_most_loved_product(text) from public, anon;
+grant execute on function jyos.set_most_loved_product(text) to authenticated;
