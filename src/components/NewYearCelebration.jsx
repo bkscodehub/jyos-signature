@@ -324,11 +324,17 @@ export function NewYearPopup({ isOpen, onClose }) {
         aria-modal="true"
         aria-labelledby="nyModalTitle"
       >
-        <img
-          src="/images/new-year-2027-bg.jpg"
-          alt="Handmade botanical soaps by candlelight with gold ribbon, flowers, and warm city lights"
-          className="ny-modal-bg-img"
-        />
+        <picture className="ny-modal-picture">
+          <source
+            media="(max-width: 640px)"
+            srcSet="/images/new-year-2027-bg-mobile.jpg"
+          />
+          <img
+            src="/images/new-year-2027-bg.jpg"
+            alt="Handmade botanical soaps by candlelight with gold ribbon, flowers, and warm city lights"
+            className="ny-modal-bg-img"
+          />
+        </picture>
         <FireworksCanvas active={isOpen} />
 
         <button
