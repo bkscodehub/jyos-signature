@@ -3292,6 +3292,7 @@ code {
 .ny-modal {
   position: relative;
   width: min(760px, 94vw);
+  aspect-ratio: 16 / 9;
   min-height: 430px;
   max-height: 92dvh;
   overflow: hidden;
@@ -3315,6 +3316,14 @@ code {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.ny-modal-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .ny-modal-bg-img {
@@ -3475,14 +3484,32 @@ code {
     padding: 0.45rem 0.75rem;
   }
   .ny-modal {
-    min-height: 360px;
+    width: min(410px, 92vw);
+    aspect-ratio: 4 / 5;
+    min-height: 440px;
+    max-height: 86dvh;
+    align-items: flex-start;
   }
   .ny-overlay-content {
-    padding: 2rem 1.15rem 1.65rem;
+    padding: 2.3rem 1.25rem 1.4rem;
     margin-bottom: 0;
   }
+  .ny-script-title {
+    font-size: clamp(1.95rem, 8.2vw, 2.45rem);
+  }
+  .ny-year-text {
+    font-size: clamp(2.7rem, 11.5vw, 3.45rem);
+  }
   .ny-overlay-msg {
-    font-size: 0.83rem;
+    font-size: 0.84rem;
+  }
+  .ny-overlay-sign {
+    font-size: 0.78rem;
+    margin-bottom: 0.85rem;
+  }
+  .ny-overlay-cta {
+    padding: 0.52rem 1.25rem;
+    font-size: 0.8rem;
   }
   .ny-garland {
     height: 28px;
