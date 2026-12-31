@@ -3327,15 +3327,6 @@ code {
   display: block;
 }
 
-.ny-modal-scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 50% 38%, rgba(10, 12, 18, 0.42) 0%, rgba(10, 12, 18, 0.16) 58%, rgba(10, 12, 18, 0.32) 100%),
-    linear-gradient(180deg, rgba(8, 10, 16, 0.36) 0%, rgba(8, 10, 16, 0.14) 55%, rgba(8, 10, 16, 0.5) 100%);
-  pointer-events: none;
-}
-
 .ny-fireworks-canvas {
   position: absolute;
   inset: 0;
@@ -3354,8 +3345,7 @@ code {
   height: 34px;
   border-radius: 999px;
   border: 1px solid rgba(245, 217, 128, 0.55);
-  background: rgba(14, 16, 22, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(14, 16, 22, 0.72);
   color: #fff2c2;
   font-size: 1.35rem;
   line-height: 1;
@@ -3442,11 +3432,11 @@ code {
 }
 
 .ny-overlay-msg {
-  color: rgba(255, 248, 232, 0.95);
+  color: rgba(255, 248, 232, 0.96);
   font-size: 0.9rem;
   line-height: 1.52;
   margin: 0.15rem 0 0.5rem;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .ny-overlay-sign {
@@ -3455,13 +3445,12 @@ code {
   font-weight: 600;
   letter-spacing: 0.04em;
   margin: 0 0 1.05rem;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .ny-overlay-cta {
   border: 1px solid rgba(245, 217, 128, 0.78);
-  background: rgba(18, 24, 22, 0.62);
-  backdrop-filter: blur(8px);
+  background: rgba(18, 24, 22, 0.72);
   color: #fff5d2;
   border-radius: 999px;
   padding: 0.6rem 1.45rem;

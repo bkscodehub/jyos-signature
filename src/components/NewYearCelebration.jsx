@@ -329,7 +329,6 @@ export function NewYearPopup({ isOpen, onClose }) {
           alt="Handmade botanical soaps by candlelight with gold ribbon, flowers, and warm city lights"
           className="ny-modal-bg-img"
         />
-        <div className="ny-modal-scrim" aria-hidden="true" />
         <FireworksCanvas active={isOpen} />
 
         <button
