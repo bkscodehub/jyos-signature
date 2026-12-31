@@ -12,6 +12,8 @@ export function Header({
   authLoading,
   onSignIn,
   onSignOut,
+  showNewYearBanner = false,
+  onOpenNewYearPopup,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -24,6 +26,23 @@ export function Header({
       <div className="construction-banner" role="status">
         <strong>Site Under Construction:</strong> We&apos;re still putting the finishing touches on Jyo&apos;s Signature. Thank you for your patience!
       </div>
+
+      {showNewYearBanner && (
+        <div className="ny-banner" role="status">
+          <span className="ny-banner-star" aria-hidden="true">&#10022;</span>
+          <span>
+            <strong>Happy New Year 2027!</strong> Wishing all our wonderful customers a joyful, healthy &amp; radiant year ahead.
+          </span>
+          <span className="ny-banner-star" aria-hidden="true">&#10022;</span>
+          <button
+            type="button"
+            className="ny-banner-btn"
+            onClick={onOpenNewYearPopup}
+          >
+            View Greeting
+          </button>
+        </div>
+      )}
 
       <div className="top-bar">
         <div className="container top-bar-inner">

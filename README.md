@@ -17,6 +17,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
   - **Manage Team (`admin` only):** Add/remove authorized Google emails and switch roles (`family` / `admin`) with self-lockout protection.
 - **Typography & Responsive Design:** Subsetted `Noto Sans` Rupee (`₹`) glyph fallback for clean straight-leg rendering, plus polished tablet and smartphone layouts (including hamburger nav at `860px` and `100dvh`/`94dvh` drawers & modals).
 - **Top Status Banner:** Currently displays a **Site Under Construction** banner at the top of the page.
+- **New Year 2027 Celebration (time-boxed):** Displays a full-bleed **Happy New Year 2027** launch popup with custom candlelit soap photography (`public/images/new-year-2027-bg.jpg`), live animated golden fireworks, overlaid golden greeting text, a top greeting ribbon, and lightweight golden sparkle/garland graphics automatically until **00:00 IST on 2nd January 2027**.
 - **Security Hardening:** HTTP security headers & CSP via `public/_headers`, email-confirmation checks in RLS helpers, column-level `anon` grants (hiding staff emails in `updated_by`), product image URL validation, review pre-moderation, and a **Cloudflare Worker `POST /api/reviews`** endpoint with **Cloudflare Turnstile** + per-IP rate limiting.
 
 ## Supabase Setup (`jyos` Schema)
@@ -84,6 +85,7 @@ A responsive React + Vite Single-Page Application for **Jyo's Signature**, handc
 - `src/hooks/useCatalog.js` — Live `jyos.products` reader/writer (add, edit, soft-delete/reinstate) with fallback
 - `src/hooks/useReviews.js` — Live `jyos.reviews` reader/writer, per-product rating aggregation, and moderation actions
 - `src/components/Header.jsx` — Under-construction banner, Google SSO bar, role-based admin menus, and responsive mobile nav
+- `src/components/NewYearCelebration.jsx` — Time-boxed **Happy New Year 2027** launch popup (full-bleed festive soap photo, live canvas fireworks, overlaid text) and golden sparkle overlay (auto-expires at `2027-01-02 00:00 IST`)
 - `src/components/AdminPanel.jsx` — Table-based **Manage Products** panel (add/edit/hide/reinstate)
 - `src/components/ReviewsAdminPanel.jsx` — **Manage Reviews** panel (hide/restore and permanently delete)
 - `src/components/TeamAdminPanel.jsx` — Admin-only **Manage Team** panel (`jyos.allowed_users`)

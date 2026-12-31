@@ -2,6 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminPanel } from './components/AdminPanel';
 import { BagDrawer } from './components/BagDrawer';
 import { Header } from './components/Header';
+import {
+  isNewYear2027Active,
+  NEW_YEAR_2027_END_MS,
+  NewYearFestiveOverlay,
+  NewYearPopup,
+} from './components/NewYearCelebration';
 import { ProductModal } from './components/ProductModal';
 import { ReviewsAdminPanel } from './components/ReviewsAdminPanel';
 import { ReviewsSection } from './components/ReviewsSection';
@@ -53,6 +59,10 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [reviewsAdminOpen, setReviewsAdminOpen] = useState(false);
   const [teamAdminOpen, setTeamAdminOpen] = useState(false);
+  const [newYearActive, setNewYearActive] = useState(() => isNewYear2027Active());
+  const [newYearPopupOpen, setNewYearPopupOpen] = useState(() =>
+    isNewYear2027Active()
+  );
   const [toastMsg, setToastMsg] = useState('');
   const toastTimerRef = useRef(null);
 
@@ -110,7 +120,29 @@ export default function App() {
   }, [bag]);
 
   useEffect(() => {
-    if (bagOpen || selectedSoapId || adminOpen || reviewsAdminOpen || teamAdminOpen) {
+    if (!newYearActive) return undefined;
+    const remaining = NEW_YEAR_2027_END_MS - Date.now();
+    if (remaining <= 0) {
+      setNewYearActive(false);
+      setNewYearPopupOpen(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setNewYearActive(false);
+      setNewYearPopupOpen(false);
+    }, Math.min(remaining, 2147483647));
+    return () => clearTimeout(timer);
+  }, [newYearActive]);
+
+  useEffect(() => {
+    if (
+      bagOpen ||
+      selectedSoapId ||
+      adminOpen ||
+      reviewsAdminOpen ||
+      teamAdminOpen ||
+      (newYearActive && newYearPopupOpen)
+    ) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -118,7 +150,15 @@ export default function App() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [bagOpen, selectedSoapId, adminOpen, reviewsAdminOpen, teamAdminOpen]);
+  }, [
+    bagOpen,
+    selectedSoapId,
+    adminOpen,
+    reviewsAdminOpen,
+    teamAdminOpen,
+    newYearActive,
+    newYearPopupOpen,
+  ]);
 
   useEffect(() => () => clearTimeout(toastTimerRef.current), []);
 
@@ -253,6 +293,7 @@ export default function App() {
 
   return (
     <>
+      {newYearActive && <NewYearFestiveOverlay />}
       <Header
         bagCount={bagCount}
         onOpenBag={() => setBagOpen(true)}
@@ -265,6 +306,8 @@ export default function App() {
         authLoading={authLoading}
         onSignIn={signInWithGoogle}
         onSignOut={signOut}
+        showNewYearBanner={newYearActive}
+        onOpenNewYearPopup={() => setNewYearPopupOpen(true)}
       />
 
       <main>
@@ -922,6 +965,11 @@ export default function App() {
           onNotify={showToast}
         />
       )}
+
+      <NewYearPopup
+        isOpen={newYearActive && newYearPopupOpen}
+        onClose={() => setNewYearPopupOpen(false)}
+      />
 
       <div className={`toast${toastMsg ? ' show' : ''}`} role="status" aria-live="polite">
         {toastMsg}
